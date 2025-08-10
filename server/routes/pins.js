@@ -239,7 +239,7 @@
       }
     });
 
-    router.get('/random-titles', async (req, res) => {
+    router.get('/random-titles', optionalAuth, async (req, res) => {
       const requestId = req.requestId || `req-${Date.now()}`;
       const timestamp = new Date().toISOString();
       try {

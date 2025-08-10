@@ -43,8 +43,6 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 // CORS configuration (sebelum routes)
 const allowedOrigins = [
   'http://localhost:3001', // Untuk development di komputer Anda
-  'https://arteryproject-sannrainys-projects.vercel.app', // URL lama Vercel
-  'https://www.arteryproject.me', // Domain kustom Anda dengan www
   'https://arteryproject.me' // Domain kustom Anda tanpa www
 ];
 

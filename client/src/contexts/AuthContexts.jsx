@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import Cookies from 'js-cookie'
 import { useRouter } from 'next/router'
 import { login as authLogin, register as authRegister, getCurrentUser } from '../services/auth'
 
@@ -62,10 +63,18 @@ export const AuthProvider = ({ children }) => {
 }
 
   const logout = useCallback(() => {
-    localStorage.removeItem('token')
-    setUser(null)
-    router.push('/')
-  }, [router])
+  // Hapus token dari localStorage
+  localStorage.removeItem('token');
+  
+  // Hapus token dari cookie
+  Cookies.remove('token', { path: '/', domain: '.arteryproject.me', secure: true, sameSite: 'strict' });
+
+  // Hapus state user di context
+  setUser(null);
+
+  // Redirect ke halaman utama
+  router.push('/');
+}, [router]);
 
   const value = {
     user,
