@@ -1,8 +1,11 @@
 // client/src/services/pins.js
 import api from './api';
+import Cookies from 'js-cookie';
+import { handleApiError } from '../lib/errorHandler';
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('token'); 
+  if (typeof window === 'undefined') return {};
+  const token = Cookies.get('token') || localStorage.getItem('token');
 
   return token ? { Authorization: `Bearer ${token}` } : {};
 };

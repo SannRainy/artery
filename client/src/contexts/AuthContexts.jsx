@@ -66,7 +66,8 @@ export const AuthProvider = ({ children }) => {
   // Hapus token dari localStorage
   localStorage.removeItem('token');
   
-  // Hapus token dari cookie
+  // Hapus token dari cookie (baik default host maupun domain kustom)
+  Cookies.remove('token');
   Cookies.remove('token', { path: '/', domain: '.arteryproject.me', secure: true, sameSite: 'strict' });
 
   // Hapus state user di context

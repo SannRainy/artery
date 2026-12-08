@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/router';
 import debounce from 'lodash.debounce';
 import api from '../../services/api'; 
-import { followUser } from '../../lib/api/profile'; 
+import { toggleFollowUser } from '../../lib/api/profile'; 
 import { initiateConversation } from '../../services/messages'; 
 import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/solid';
 import { toast } from 'react-toastify';
@@ -21,7 +21,7 @@ const UserResultItem = ({ result, onAction }) => {
     e.stopPropagation();
     setIsProcessing(true);
     try {
-      await followUser(result.id);
+      await toggleFollowUser(result.id);
       setIsFollowing(prev => !prev);
     } catch (err) {
       toast.error("Gagal mengikuti pengguna.");

@@ -1,6 +1,5 @@
 import api from '../../services/api';
 import { handleApiError } from '../errorHandler';
-import { getAuthHeaders } from '../../services/auth';
 
 export const getUserProfile = async (userId) => {
   try {
@@ -13,12 +12,7 @@ export const getUserProfile = async (userId) => {
 
 export const updateUserProfile = async (userId, profileData) => {
   try {
-    const response = await api.put(`/users/${userId}`, profileData, {
-      headers: {
-        ...getAuthHeaders(), // Menambahkan header otentikasi
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const response = await api.put(`/users/${userId}`, profileData);
     return response.data;
   } catch (error) {
     throw handleApiError(error);
@@ -27,9 +21,7 @@ export const updateUserProfile = async (userId, profileData) => {
 
 export const toggleFollowUser = async (userId) => {
   try {
-    const response = await api.post(`/users/${userId}/follow`, null, {
-      headers: getAuthHeaders(),
-    });
+    const response = await api.post(`/users/${userId}/follow`, null);
     return response.data;
   } catch (error) {
     // Menggunakan nama fungsi error yang benar

@@ -43,13 +43,21 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 // CORS configuration (sebelum routes)
 const allowedOrigins = [
   'http://localhost:3001', // Untuk development di komputer Anda
-  'https://arteryproject.me' // Domain kustom Anda tanpa www
+  'https://arteryproject.me', // Domain kustom Anda tanpa www
+  'https://www.arteryproject.me',
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
 ];
+
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true; // Izinkan jika tidak ada origin (misal: Postman, server-to-server)
+  if (allowedOrigins.includes(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
+  return false;
+};
 
 const generalCorsOptions = {
   origin: function (origin, callback) {
-    // Izinkan jika origin ada di dalam daftar, atau jika tidak ada origin (misal: request dari Postman)
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    if (isAllowedOrigin(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
