@@ -6,8 +6,9 @@ import { getPinById, addComment, toggleLikePin, toggleFollowUser } from '../../s
 import { formatDate, getImageUrl } from '../../utils/helpers';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
-import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/24/solid';
+import { PaperAirplaneIcon, XMarkIcon, BookmarkIcon } from '@heroicons/react/24/solid';
 import { toast } from 'react-toastify';
+import SaveToBoardModal from './SaveToBoardModal';
 
 export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
   const { user } = useAuth();
@@ -16,6 +17,7 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
   const [isFollowing, setIsFollowing] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const commentsEndRef = useRef(null);
 
   useEffect(() => {
@@ -142,18 +144,42 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
                 <div className="flex-shrink-0 pb-4 border-b border-gray-200">
                   <h1 className="text-3xl font-bold text-gray-900 break-words pr-8">{pin.title}</h1>
                   {pin.description && <p className="text-gray-600 mt-2 text-sm break-words">{pin.description}</p>}
-                  <div className="flex justify-between items-center mt-6">
-                    <Link href={`/users/${pin.user.id}`} className="flex items-center space-x-3 group">
-                      <div className="relative w-10 h-10 rounded-full overflow-hidden">
+                  {pin.tags?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {pin.tags.map((tag) => (
+                        <span
+                          key={tag.id || tag.name}
+                          className="px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded-full"
+                        >
+                          #{tag.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center mt-6 gap-2">
+                    <Link href={`/users/${pin.user.id}`} className="flex items-center space-x-3 group min-w-0">
+                      <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
                         <Image src={getImageUrl(pin.user.avatar_url)} alt={pin.user.username} fill sizes="40px" style={{ objectFit: 'cover' }}/>
                       </div>
-                      <p className="font-semibold text-sm text-gray-800 group-hover:underline">{pin.user.username}</p>
+                      <p className="font-semibold text-sm text-gray-800 group-hover:underline truncate">{pin.user.username}</p>
                     </Link>
-                    {user && user.id !== pin.user.id && (
-                      <button onClick={handleToggleFollow} className={`font-semibold py-2 px-4 rounded-full text-sm transition-colors ${isFollowing ? 'bg-gray-200 text-black' : 'bg-primary text-white'}`}>
-                        {isFollowing ? 'Diikuti' : 'Ikuti'}
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={() => setIsSaveModalOpen(true)}
+                          className="font-semibold py-2 px-3.5 rounded-full text-sm bg-black text-white hover:bg-gray-800 transition-colors flex items-center gap-1.5"
+                        >
+                          <BookmarkIcon className="h-4 w-4" />
+                          Simpan
+                        </button>
+                      )}
+                      {user && user.id !== pin.user.id && (
+                        <button onClick={handleToggleFollow} className={`font-semibold py-2 px-4 rounded-full text-sm transition-colors ${isFollowing ? 'bg-gray-200 text-black' : 'bg-primary text-white'}`}>
+                          {isFollowing ? 'Diikuti' : 'Ikuti'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="flex-grow my-4 overflow-y-auto pr-2 space-y-5">
@@ -197,6 +223,12 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
           )}
         </div>
       </div>
+
+      <SaveToBoardModal
+        isOpen={isSaveModalOpen}
+        onClose={() => setIsSaveModalOpen(false)}
+        pinId={pin?.id}
+      />
     </div>
   );
 }

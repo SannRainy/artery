@@ -26,6 +26,9 @@ export default function PinCreateModal({ isOpen, onClose, onPinCreated }) {
       formData.append('title', data.title);
       formData.append('description', data.description || '');
       formData.append('category', data.category);
+      if (data.tags) {
+        formData.append('tags', data.tags);
+      }
 
       if (data.image && data.image[0]) {
         formData.append('image', data.image[0]);
@@ -109,6 +112,19 @@ export default function PinCreateModal({ isOpen, onClose, onPinCreated }) {
               <option value="Ilustrasi karakter">Ilustrasi karakter</option>
             </select>
             {errors.category && <p className="text-red-500 text-xs mt-1">{errors.category.message}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="tags" className="block text-sm font-medium text-gray-700">
+              Tags Tambahan <span className="text-xs text-gray-400">(opsional, pisahkan koma)</span>
+            </label>
+            <input
+              id="tags"
+              type="text"
+              placeholder="cth: digital art, anime, karakter"
+              {...register('tags')}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 text-sm focus:ring-primary focus:border-primary"
+            />
           </div>
 
           <div>

@@ -20,6 +20,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [activeFeed, setActiveFeed] = useState('for_you');
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -41,7 +42,7 @@ export default function Home() {
     }
   }, [router.isReady, router.query.pinId, pins]);
 
-  const fetchAndSetPins = useCallback(async (pageNum, query, category) => {
+  const fetchAndSetPins = useCallback(async (pageNum, query, category, feedMode) => {
     setLoading(true);
     setError(null);
 
@@ -51,7 +52,7 @@ export default function Home() {
       const categoryToSend = category === 'Semua' ? '' : category;
       const response = query
         ? await searchPins(query, pageNum)
-        : await getPins({ page: pageNum, category: categoryToSend });
+        : await getPins({ page: pageNum, category: categoryToSend, feed: feedMode });
 
       const newPins = response?.data || [];
       const pagination = response?.pagination;
@@ -83,8 +84,19 @@ export default function Home() {
   }, [activeCategory]);
 
   useEffect(() => {
-    fetchAndSetPins(page, searchQuery, activeCategory);
-  }, [page, searchQuery, activeCategory, fetchAndSetPins]);
+    fetchAndSetPins(page, searchQuery, activeCategory, activeFeed);
+  }, [page, searchQuery, activeCategory, activeFeed, fetchAndSetPins]);
+
+  const handleFeedChange = (feedMode) => {
+    if (activeFeed !== feedMode) {
+      setInputSearch('');
+      setSearchQuery('');
+      setPins([]);
+      setPage(1);
+      setHasMore(true);
+      setActiveFeed(feedMode);
+    }
+  };
 
   const [inputSearch, setInputSearch] = useState('');
 
@@ -163,6 +175,27 @@ export default function Home() {
           onResetSearch={handleResetSearch}
         />
         
+        <div className="flex items-center gap-2 mb-4 border-b border-gray-200 pb-3">
+          {[
+            { id: 'for_you', label: 'Untuk Anda' },
+            { id: 'following', label: 'Mengikuti' },
+            { id: 'latest', label: 'Terbaru' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleFeedChange(tab.id)}
+              className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
+                activeFeed === tab.id
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         <div className="mb-8">
           <div className="flex overflow-x-auto pb-2 scrollbar-hide space-x-2">
             {categories.map(category => (
@@ -180,7 +213,33 @@ export default function Home() {
         ) : error ? (
           <div className="text-center py-10 text-red-500">{error}</div>
         ) : pins.length === 0 ? (
-          <div className="text-center py-10 text-gray-500">Tidak ada pin untuk ditampilkan.</div>
+          <div className="text-center py-12 text-gray-500 space-y-3">
+            <p>
+              {activeFeed === 'following' && !user
+                ? 'Silakan login untuk melihat pin dari kreator yang Anda ikuti.'
+                : activeFeed === 'following'
+                  ? 'Belum ada pin dari kreator yang Anda ikuti.'
+                  : 'Tidak ada pin untuk ditampilkan.'}
+            </p>
+            {activeFeed === 'following' && !user && (
+              <button
+                type="button"
+                onClick={() => router.push('/login')}
+                className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-full hover:bg-primary-dark transition"
+              >
+                Login Sekarang
+              </button>
+            )}
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={handleResetSearch}
+                className="px-4 py-2 bg-gray-200 text-gray-800 text-sm font-medium rounded-full hover:bg-gray-300 transition"
+              >
+                Reset Pencarian
+              </button>
+            )}
+          </div>
         ) : (
           <Masonry
             breakpointCols={breakpointColumnsObj}

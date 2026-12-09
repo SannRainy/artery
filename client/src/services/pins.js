@@ -41,7 +41,7 @@ export const createPin = async (formData) => {
   }
 };
 
-export const getPins = async ({page = 1, limit = 30, category = '', userId = null, mode =''}) => {
+export const getPins = async ({ page = 1, limit = 30, category = '', userId = null, mode = '', feed = 'latest' }) => {
   try {
     const params = { page, limit };
     if (category && category.trim() !== '' && category !== 'Semua') {
@@ -49,6 +49,9 @@ export const getPins = async ({page = 1, limit = 30, category = '', userId = nul
     }
     if (mode) {
       params.mode = mode;
+    }
+    if (feed) {
+      params.feed = feed;
     }
 
     const response = await api.get('/pins', {

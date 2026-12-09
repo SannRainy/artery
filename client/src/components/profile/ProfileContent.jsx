@@ -1,31 +1,42 @@
 // client/src/components/profile/ProfileContent.jsx
 import { useState, useEffect } from 'react';
 import { getUserPins, getUserActivity } from '../../lib/api/profile';
+import api from '../../services/api';
 import UserPins from './UserPins';
 import UserActivity from './UserActivity';
-import LoadingSpinner from '../ui/LoadingSpinner'; 
+import UserBoards from './UserBoards';
+import LoadingSpinner from '../ui/LoadingSpinner';
 
-const ProfileContent = ({ userId, activeTab, onPinClick }) => { 
+const ProfileContent = ({ userId, activeTab, onPinClick }) => {
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (activeTab === 'boards') {
+      setLoading(false);
+      return;
+    }
+
     const fetchContent = async () => {
       try {
         setLoading(true);
         let data;
-        
+
         if (activeTab === 'pins') {
           data = await getUserPins(userId);
+        } else if (activeTab === 'liked') {
+          const res = await api.get(`/users/${userId}/liked-pins`);
+          data = res.data;
         } else if (activeTab === 'activity') {
           data = await getUserActivity(userId);
         } else {
           data = await getUserPins(userId);
         }
-        
+
         setContent(data);
       } catch (error) {
         console.error('Error fetching content:', error);
+        setContent([]);
       } finally {
         setLoading(false);
       }
@@ -40,8 +51,9 @@ const ProfileContent = ({ userId, activeTab, onPinClick }) => {
 
   return (
     <div className="bg-white rounded-lg border border-gray-110 shadow p-4 md:p-6 w-[99.2%]">
-      
       {activeTab === 'pins' && <UserPins pins={content} onPinClick={onPinClick} />}
+      {activeTab === 'boards' && <UserBoards userId={userId} onPinClick={onPinClick} />}
+      {activeTab === 'liked' && <UserPins pins={content} onPinClick={onPinClick} />}
       {activeTab === 'activity' && <UserActivity activities={content} />}
     </div>
   );

@@ -4,6 +4,8 @@ import { FiMapPin, FiFlag, FiCalendar } from 'react-icons/fi';
 const ProfileSidebar = ({ user, activeTab, setActiveTab }) => { 
   const tabs = [ 
     { id: 'pins', label: 'Pins' }, 
+    { id: 'boards', label: 'Boards' },
+    { id: 'liked', label: 'Disukai' },
     { id: 'activity', label: 'Activity' }, 
   ];
 

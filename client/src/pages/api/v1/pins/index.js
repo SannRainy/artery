@@ -22,7 +22,7 @@ const pinBasicColumns = [
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    let { page = 1, limit = 30, category = '', user_id: filterUserId, mode, cursor } = req.query;
+    let { page = 1, limit = 30, category = '', user_id: filterUserId, mode, cursor, feed = 'latest' } = req.query;
     page = parseInt(page, 10) || 1;
     limit = Math.min(100, Math.max(1, parseInt(limit, 10) || 30));
     const offset = (page - 1) * limit;
@@ -31,6 +31,14 @@ export default async function handler(req, res) {
       const db = getDb();
       const currentUser = getOptionalUser(req);
       const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
+
+      if (feed === 'following' && !currentAuthenticatedUserId) {
+        return res.status(200).json({
+          data: [],
+          pagination: { page, limit, hasMore: false, nextCursor: null },
+        });
+      }
+
       const pinsQuery = db
         .select(
           ...pinBasicColumns,
@@ -41,6 +49,13 @@ export default async function handler(req, res) {
         )
         .from('pins as p')
         .join('users as u', 'p.user_id', 'u.id');
+
+      if (feed === 'following' && currentAuthenticatedUserId) {
+        const followingSubquery = db('follows')
+          .where('follower_id', currentAuthenticatedUserId)
+          .select('following_id');
+        pinsQuery.whereIn('p.user_id', followingSubquery);
+      }
 
       if (filterUserId) {
         pinsQuery.where('p.user_id', filterUserId);
@@ -56,6 +71,13 @@ export default async function handler(req, res) {
 
       if (mode === 'random') {
         pinsQuery.orderByRaw('RANDOM()').limit(limit);
+      } else if (feed === 'for_you' && !cursor) {
+        pinsQuery
+          .orderByRaw(
+            '(((SELECT COUNT(*) FROM pin_likes WHERE pin_likes.pin_id = p.id) * 2 + (SELECT COUNT(*) FROM pin_comments WHERE pin_comments.pin_id = p.id) * 3 + 1) / POWER(GREATEST(EXTRACT(EPOCH FROM (NOW() - p.created_at)) / 3600, 0) + 2, 1.2)) DESC, p.created_at DESC'
+          )
+          .limit(limit)
+          .offset(offset);
       } else if (cursor) {
         const parsedCursor = new Date(cursor);
         if (!Number.isNaN(parsedCursor.getTime())) {
@@ -134,7 +156,7 @@ export default async function handler(req, res) {
         fieldName: 'image',
       });
 
-      const { title, description, category } = fields;
+      const { title, description, category, tags: rawTags } = fields;
 
       if (!title || title.trim().length === 0) {
         return res.status(400).json({ error: { message: 'Title is required.' } });
@@ -169,14 +191,28 @@ export default async function handler(req, res) {
           })
           .returning('*');
 
-        const tagsForNewPin = [];
+        const tagNamesSet = new Set();
         if (category && category.trim() !== '') {
-          const tagName = category.trim().toLowerCase();
+          tagNamesSet.add(category.trim().toLowerCase());
+        }
+        if (rawTags && String(rawTags).trim() !== '') {
+          String(rawTags)
+            .split(',')
+            .map((t) => t.trim().toLowerCase().replace(/^#/, ''))
+            .filter((t) => t.length > 0 && t.length <= 50)
+            .forEach((t) => tagNamesSet.add(t));
+        }
+
+        const tagsForNewPin = [];
+        for (const tagName of Array.from(tagNamesSet).slice(0, 8)) {
           let tag = await trx('tags').where({ name: tagName }).first();
           if (!tag) {
             [tag] = await trx('tags').insert({ name: tagName }).returning('*');
           }
-          await trx('pin_tags').insert({ pin_id: pin.id, tag_id: tag.id });
+          await trx('pin_tags')
+            .insert({ pin_id: pin.id, tag_id: tag.id })
+            .onConflict(['pin_id', 'tag_id'])
+            .ignore();
           tagsForNewPin.push({ id: tag.id, name: tag.name });
         }
 

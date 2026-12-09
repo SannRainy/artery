@@ -62,6 +62,30 @@ export default function Preferences({ currentUser }) {
                 <div className="flex items-center">
                   <input
                     {...register('profile_default_tab')}
+                    id="tab-boards"
+                    type="radio"
+                    value="boards"
+                    className="h-4 w-4 text-primary focus:ring-primary border-gray-300"
+                  />
+                  <label htmlFor="tab-boards" className="ml-3 block text-sm font-medium text-gray-700">
+                    Boards
+                  </label>
+                </div>
+                <div className="flex items-center">
+                  <input
+                    {...register('profile_default_tab')}
+                    id="tab-liked"
+                    type="radio"
+                    value="liked"
+                    className="h-4 w-4 text-primary focus:ring-primary border-gray-300"
+                  />
+                  <label htmlFor="tab-liked" className="ml-3 block text-sm font-medium text-gray-700">
+                    Disukai
+                  </label>
+                </div>
+                <div className="flex items-center">
+                  <input
+                    {...register('profile_default_tab')}
                     id="tab-activity"
                     type="radio"
                     value="activity"

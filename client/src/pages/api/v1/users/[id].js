@@ -61,6 +61,9 @@ export default async function handler(req, res) {
         pinsCount: parseInt(pinsCount.count, 10),
         followingCount: parseInt(followingCount.count, 10),
         followersCount: parseInt(followersCount.count, 10),
+        pins_count: parseInt(pinsCount.count, 10),
+        following_count: parseInt(followingCount.count, 10),
+        follower_count: parseInt(followersCount.count, 10),
         is_following: !!isFollowing,
         is_following_you: !!isFollowingYou,
       });
