@@ -21,22 +21,22 @@ function SettingsPageLayout({ user, activeTab, onLogout, children }) {
         <title>Pengaturan | Artery Project</title>
       </Head>
 
-      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-24 md:pb-8 transition-colors">
+      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-16 lg:pt-20 pb-24 md:pb-8 transition-colors">
         <Header />
-        <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
+        <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
+          <div className="flex items-center justify-between mb-4 lg:mb-6">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 aria-label="Kembali ke Beranda"
               >
                 <FiArrowLeft className="h-4 w-4" />
-                <span>Beranda</span>
+                <span className="hidden sm:inline">Beranda</span>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Pengaturan</h1>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Pengaturan</h1>
+                <p className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">
                   Kelola preferensi akun, keamanan, dan notifikasi
                 </p>
               </div>
@@ -45,23 +45,23 @@ function SettingsPageLayout({ user, activeTab, onLogout, children }) {
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
             >
               <FiLogOut className="h-4 w-4" />
-              Logout
+              <span>Logout</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch lg:min-h-[calc(100vh-11.5rem)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch lg:min-h-[calc(100vh-11.5rem)]">
             <aside className="lg:col-span-2">
               <SettingsSidebar active={activeTab} />
             </aside>
 
-            <section className="lg:col-span-5 bg-white dark:bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800">
+            <section className="lg:col-span-5 bg-white dark:bg-gray-900 p-5 sm:p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800">
               {children}
             </section>
 
-            <aside className="lg:col-span-5 flex">
+            <aside className="hidden lg:flex lg:col-span-5">
               <div className="relative w-full min-h-[280px] lg:min-h-full rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
                 <Image
                   src="/img/default-bg.jpg"

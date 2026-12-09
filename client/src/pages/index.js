@@ -147,7 +147,7 @@ export default function Home() {
       setActiveCategory(category);
     }
   };
-  
+
   const debouncedSearch = useCallback(debounce((query) => {
     setActiveCategory('Semua');
     setPins([]);
@@ -185,7 +185,7 @@ export default function Home() {
     setSelectedPin(pin);
     router.push(`/?pinId=${pin.id}`, `/pins/${pin.id}`, { shallow: true });
   };
-  
+
   const handleClosePinDetail = () => {
     setSelectedPin(null);
     router.push('/', undefined, { shallow: true });
@@ -200,7 +200,7 @@ export default function Home() {
   if (authLoading) {
     return <div className="flex justify-center items-center h-screen bg-gray-50"><LoadingSpinner /></div>;
   }
-  
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors">
       <Header onCreateClick={() => user ? setIsCreateModalOpen(true) : router.push('/login')} />
@@ -211,7 +211,7 @@ export default function Home() {
           searchQuery={inputSearch}
           onResetSearch={handleResetSearch}
         />
-        
+
         <div className="flex items-center gap-2 mb-4 border-b border-gray-200 pb-3">
           {[
             { id: 'for_you', label: 'Untuk Anda' },
@@ -222,11 +222,10 @@ export default function Home() {
               key={tab.id}
               type="button"
               onClick={() => handleFeedChange(tab.id)}
-              className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-                activeFeed === tab.id
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-200'
-              }`}
+              className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${activeFeed === tab.id
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-gray-600 hover:bg-gray-200'
+                }`}
             >
               {tab.label}
             </button>
@@ -237,14 +236,13 @@ export default function Home() {
           <div className="flex overflow-x-auto pb-2 scrollbar-hide space-x-2">
             {categories.map(category => (
               <button key={category} onClick={() => handleCategoryClick(category)}
-                className={`px-4 py-2 rounded-full whitespace-nowrap text-sm font-medium transition-colors ${
-                  activeCategory === category ? 'bg-black text-white' : 'bg-gray-200 hover:bg-gray-300'
-                }`}
+                className={`px-4 py-2 rounded-full whitespace-nowrap text-sm font-medium transition-colors ${activeCategory === category ? 'bg-black text-white' : 'bg-gray-200 hover:bg-gray-300'
+                  }`}
               >{category}</button>
             ))}
           </div>
         </div>
-        
+
         {(loading && pins.length === 0) ? (
           <PinGridSkeleton count={12} />
         ) : error ? (
@@ -294,10 +292,10 @@ export default function Home() {
           >
             {pins.map((pin, index) => (
               <div key={`${pin.id}-${index}`} onClick={() => handleOpenPinDetail(pin)}>
-                <PinCard 
-                  pin={pin} 
-                  index={index} 
-                  ref={index === pins.length - 1 ? lastPinRef : null} 
+                <PinCard
+                  pin={pin}
+                  index={index}
+                  ref={index === pins.length - 1 ? lastPinRef : null}
                 />
               </div>
             ))}
@@ -314,9 +312,9 @@ export default function Home() {
       </main>
 
       {selectedPin && (
-        <PinDetailModal 
+        <PinDetailModal
           pin={selectedPin}
-          isOpen={!!selectedPin} 
+          isOpen={!!selectedPin}
           onClose={handleClosePinDetail}
           onPinDeleted={(deletedId) => {
             setPins(prev => prev.filter(p => p.id !== deletedId));

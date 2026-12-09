@@ -270,21 +270,21 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose, onPin
 
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center" onClick={onClose}>
-      <div className="relative w-full h-full max-w-6xl max-h-full p-4 md:p-8 lg:p-12">
-        <div className="relative bg-white rounded-3xl shadow-2xl w-full h-full flex flex-col md:flex-row overflow-hidden" onClick={(e) => e.stopPropagation()}>
-          <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 z-20 p-2 rounded-full bg-white/50 hover:bg-gray-200 hover:text-gray-900 transition-colors">
-            <XMarkIcon className="h-6 w-6" />
+      <div className="relative w-full h-full max-w-6xl max-h-full p-2 sm:p-4 md:p-8 lg:p-12">
+        <div className="relative bg-white dark:bg-gray-900 rounded-2xl md:rounded-3xl shadow-2xl w-full h-full flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <button onClick={onClose} className="absolute top-3 right-3 md:top-4 md:right-4 text-gray-600 dark:text-gray-200 z-20 p-2 rounded-full bg-white/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+            <XMarkIcon className="h-5 w-5 md:h-6 md:w-6" />
           </button>
           {loading || !pin ? (
             <div className="flex w-full h-full justify-center items-center"><LoadingSpinner /></div>
           ) : (
             <>
-              <div className="w-full md:w-1/2 bg-gray-100 flex-shrink-0">
+              <div className="w-full h-64 sm:h-80 md:h-full md:w-1/2 bg-gray-100 dark:bg-gray-950 flex-shrink-0">
                 <div className="relative w-full h-full">
-                  <Image src={getImageUrl(pin.image_url)} alt={pin.title || 'Pin image'} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: 'contain' }} className="rounded-l-3xl" priority/>
+                  <Image src={getImageUrl(pin.image_url)} alt={pin.title || 'Pin image'} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: 'contain' }} className="rounded-t-2xl md:rounded-l-3xl md:rounded-tr-none" priority/>
                 </div>
               </div>
-              <div className="w-full md:w-1/2 p-6 flex flex-col min-h-0">
+              <div className="w-full md:w-1/2 p-4 sm:p-6 flex flex-col md:min-h-0">
                 <div className="flex-shrink-0 pb-4 border-b border-gray-200">
                   <h1 className="text-2xl md:text-3xl font-bold text-gray-900 break-words pr-8">{pin.title}</h1>
                   {pin.description && <p className="text-gray-600 mt-2 text-sm break-words">{pin.description}</p>}
