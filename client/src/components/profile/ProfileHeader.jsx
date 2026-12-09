@@ -25,8 +25,11 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
       ...userProfile,
       is_following: !isFollowing,
       followersCount: isFollowing
-        ? userProfile.followersCount - 1
-        : userProfile.followersCount + 1,
+        ? (userProfile.followersCount ?? userProfile.follower_count ?? 0) - 1
+        : (userProfile.followersCount ?? userProfile.follower_count ?? 0) + 1,
+      follower_count: isFollowing
+        ? (userProfile.follower_count ?? userProfile.followersCount ?? 0) - 1
+        : (userProfile.follower_count ?? userProfile.followersCount ?? 0) + 1,
     };
     setUserProfile(optimisticUser);
     try {
@@ -35,6 +38,7 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
         ...prev,
         is_following: data.following,
         followersCount: data.follower_count,
+        follower_count: data.follower_count,
       }));
     } catch (error) {
       console.error('Failed to toggle follow:', error);
@@ -42,37 +46,39 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
     }
   };
 
-  return (  
-    <div className="bg-white shadow-sm p-4 md:p-4 w-[89%] my-4 mx-auto rounded-lg border border-gray-110">
-      <div className="flex flex-col sm:flex-row items-center sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
-        <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0">
-          <Image
-            src={getImageUrl(userProfile.avatar_url, '/img/default-avatar.png')}
-            alt={userProfile.username}
-            layout="fill"
-            objectFit="cover"
-            priority
-          />
-        </div>
-        <div className="flex-grow text-center sm:text-left">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-800">{userProfile.fullname || userProfile.username}</h1>
-          <p className="text-sm text-gray-500">@{userProfile.username}</p>
-          <p className="mt-2 text-gray-600 max-w-lg mx-auto sm:mx-0">{userProfile.bio || 'No bio yet.'}</p>
-          <div className="mt-4 flex justify-center sm:justify-start space-x-6 text-sm">
-            <div className="text-center">
-              <span className="font-bold block text-lg">{userProfile.pins_count || 0}</span>
-              <span className="text-gray-500">Pins</span>
-            </div>
-            <div className="text-center">
-              <span className="font-bold block text-lg">{userProfile.follower_count || 0}</span>
-              <span className="text-gray-500">Followers</span>
-            </div>
-            <div className="text-center">
-              <span className="font-bold block text-lg">{userProfile.following_count || 0}</span>
-              <span className="text-gray-500">Following</span>
+  return (
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="bg-white dark:bg-gray-900 p-5 md:p-6 rounded-2xl border border-gray-200 dark:border-gray-800">
+        <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
+          <div className="relative w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-gray-100 dark:ring-gray-800">
+            <Image
+              src={getImageUrl(userProfile.avatar_url, '/img/default-avatar.png')}
+              alt={userProfile.username}
+              fill
+              sizes="112px"
+              className="object-cover"
+              priority
+            />
+          </div>
+          <div className="flex-grow text-center sm:text-left">
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">{userProfile.fullname || userProfile.username}</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">@{userProfile.username}</p>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300 max-w-lg mx-auto sm:mx-0">{userProfile.bio || 'Belum ada bio.'}</p>
+            <div className="mt-4 flex justify-center sm:justify-start space-x-6 text-sm">
+              <div className="text-center sm:text-left">
+                <span className="font-bold block text-lg text-gray-900 dark:text-white">{userProfile.pins_count ?? userProfile.pinsCount ?? 0}</span>
+                <span className="text-gray-500 dark:text-gray-400 text-xs">Pins</span>
+              </div>
+              <div className="text-center sm:text-left">
+                <span className="font-bold block text-lg text-gray-900 dark:text-white">{userProfile.follower_count ?? userProfile.followersCount ?? 0}</span>
+                <span className="text-gray-500 dark:text-gray-400 text-xs">Followers</span>
+              </div>
+              <div className="text-center sm:text-left">
+                <span className="font-bold block text-lg text-gray-900 dark:text-white">{userProfile.following_count ?? userProfile.followingCount ?? 0}</span>
+                <span className="text-gray-500 dark:text-gray-400 text-xs">Following</span>
+              </div>
             </div>
           </div>
-        </div>
         
         <div className="flex-shrink-0 mt-12 sm:mt-0">
           {isCurrentUser ? (
@@ -120,6 +126,7 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
           )}
             </div>
           )}
+          </div>
         </div>
       </div>
 

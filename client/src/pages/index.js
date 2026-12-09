@@ -50,38 +50,58 @@ export default function Home() {
     }
   }, [router.isReady, router.query.pinId, pins]);
 
+  const apiPageRef = useRef(1);
+
   const fetchAndSetPins = useCallback(async (pageNum, query, category, feedMode) => {
     setLoading(true);
     setError(null);
 
     const isAppending = pageNum > 1 && !query && category === activeCategory;
+    if (!isAppending) {
+      apiPageRef.current = 1;
+    }
 
     try {
       const categoryToSend = category === 'Semua' ? '' : category;
-      const response = query
-        ? await searchPins(query, pageNum)
-        : await getPins({ page: pageNum, category: categoryToSend, feed: feedMode });
+      const targetPage = query ? pageNum : apiPageRef.current;
 
-      const newPins = response?.data || [];
-      const pagination = response?.pagination;
+      let response = query
+        ? await searchPins(query, targetPage)
+        : await getPins({ page: targetPage, category: categoryToSend, feed: feedMode });
+
+      let newPins = response?.data || [];
+      let pagination = response?.pagination;
+
+      // Jika di feed normal halaman berikutnya habis, ulang dari halaman 1 agar terus loop
+      if (isAppending && newPins.length === 0) {
+        apiPageRef.current = 1;
+        response = await getPins({ page: 1, category: categoryToSend, feed: feedMode });
+        newPins = response?.data || [];
+        pagination = response?.pagination;
+      }
 
       if (isAppending) {
-        setPins(prev => {
-          const existingIds = new Set(prev.map(p => p.id));
-          const uniqueNewPins = newPins.filter(p => !existingIds.has(p.id));
-          return [...prev, ...uniqueNewPins];
-        });
+        setPins(prev => [...prev, ...newPins]);
       } else {
         setPins(newPins);
       }
 
-      setHasMore(
-        typeof pagination?.hasMore === 'boolean'
-          ? pagination.hasMore
-          : pagination?.totalPages
-            ? pageNum < pagination.totalPages
-            : newPins.length > 0
-      );
+      if (query) {
+        setHasMore(
+          typeof pagination?.hasMore === 'boolean'
+            ? pagination.hasMore
+            : pagination?.totalPages
+              ? pageNum < pagination.totalPages
+              : newPins.length > 0
+        );
+      } else {
+        const apiHasMore =
+          typeof pagination?.hasMore === 'boolean'
+            ? pagination.hasMore
+            : newPins.length > 0;
+        apiPageRef.current = apiHasMore ? apiPageRef.current + 1 : 1;
+        setHasMore(newPins.length > 0 || isAppending);
+      }
     } catch (err) {
       console.error('Failed to fetch pins:', err);
       setError('Gagal memuat pin.');
@@ -264,7 +284,7 @@ export default function Home() {
             columnClassName="masonry-grid_column"
           >
             {pins.map((pin, index) => (
-              <div key={pin.id} onClick={() => handleOpenPinDetail(pin)}>
+              <div key={`${pin.id}-${index}`} onClick={() => handleOpenPinDetail(pin)}>
                 <PinCard 
                   pin={pin} 
                   index={index} 
@@ -276,12 +296,6 @@ export default function Home() {
         )}
 
         {loading && pins.length > 0 && <div className="text-center py-8"><LoadingSpinner /></div>}
-        
-        {!hasMore && pins.length > 0 && (
-          <div className="text-center py-10 text-gray-400 text-sm">
-            <p>Anda telah melihat semua pin.</p>
-          </div>
-        )}
       </main>
 
       {selectedPin && (

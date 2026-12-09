@@ -9,6 +9,7 @@ import ProfileSidebar from '../../components/profile/ProfileSidebar';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { getUserProfile } from '../../lib/api/profile'; 
 import PinDetailModal from '../../components/pins/PinDetailModal';
+import Header from '../../components/layout/Header';
 import { toast } from 'react-toastify';
 
 export default function ProfilePage() {
@@ -75,7 +76,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-16 pb-24 md:pb-10 transition-colors">
+      <Header />
 
       <ProfileHeader 
         userProfile={profileUser}

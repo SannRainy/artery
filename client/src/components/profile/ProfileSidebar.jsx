@@ -19,16 +19,16 @@ const ProfileSidebar = ({ user, activeTab, setActiveTab }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-110 shadow p-4">
-      <div className="space-y-2">
+    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
+      <div className="space-y-1.5">
         {tabs.map((tab) => ( 
           <button
             key={tab.id} 
             onClick={() => setActiveTab(tab.id)} 
-            className={`flex items-center gap-3 w-full px-4 py-2 rounded-lg transition font-medium ${
+            className={`flex items-center gap-3 w-full px-4 py-2 rounded-xl transition font-medium text-sm ${
               activeTab === tab.id 
                 ? 'bg-primary text-white'
-                : 'text-gray-700 hover:bg-gray-100'
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
             }`}
           >
             <span>{tab.label}</span>
@@ -36,9 +36,9 @@ const ProfileSidebar = ({ user, activeTab, setActiveTab }) => {
         ))}
       </div>
       
-      <div className="mt-6 pt-6 border-t border-gray-200">
-        <h3 className="font-bold text-gray-900 mb-4 text-lg">Details</h3>
-        <ul className="space-y-3 text-sm text-gray-600">
+      <div className="mt-6 pt-5 border-t border-gray-200 dark:border-gray-800">
+        <h3 className="font-bold text-gray-900 dark:text-white mb-4 text-base">Details</h3>
+        <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
           {user.location && (
             <li className="flex items-center gap-3">
               <FiMapPin className="h-4 w-4 text-gray-400" />

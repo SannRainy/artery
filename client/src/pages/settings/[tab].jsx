@@ -9,6 +9,7 @@ import { useAuth } from '../../contexts/AuthContexts';
 // Import komponen
 import SettingsSidebar from '../../components/settings/SettingsSidebar';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Header from '../../components/layout/Header';
 import Footer from '../../components/layout/Footer'; 
 import { FiLogOut, FiUser } from 'react-icons/fi';
 
@@ -36,30 +37,31 @@ function SettingsPageLayout({ user, activeTab, onLogout, children }) {
         <title>{`Settings - ${activeTab}`} | Artery</title>
       </Head>
 
-      <div className=" bg-gray-50 pt-2">
-        <main className="container mx-auto max-w-6xl px-4 py-8">
+      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-20 md:pb-8 transition-colors">
+        <Header />
+        <main className="container mx-auto max-w-6xl px-4 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
             {/* Sidebar Kiri */}
             <div className="lg:col-span-3">
-              <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <h3 className="font-bold text-lg mb-4 px-2">Profile settings</h3>
+              <div className="p-4 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
+                <h3 className="font-bold text-lg mb-4 px-2 text-gray-900 dark:text-white">Profile settings</h3>
                 <nav className="flex flex-col space-y-1">
                     <SettingsSidebar active={activeTab} />
                 </nav>
-                <div className="border-t my-4"></div>
+                <div className="border-t dark:border-gray-800 my-4"></div>
                 <Link
                   href={`/users/${user.id}`}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 rounded-lg font-semibold text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors mb-2"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl font-semibold text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
                 >
                   <FiUser className="h-5 w-5" />
                   <span>Kembali ke Profil</span>
                 </Link>
                 
-                <div className="border-t my-4"></div>
+                <div className="border-t dark:border-gray-800 my-4"></div>
                 <button 
                   onClick={onLogout}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 rounded-lg font-semibold text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl font-semibold text-sm text-gray-600 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-600 transition-colors"
                 >
                   <FiLogOut className="h-5 w-5" />
                   <span>Log out</span>
@@ -69,7 +71,7 @@ function SettingsPageLayout({ user, activeTab, onLogout, children }) {
 
             {/* Konten Kanan */}
             <div className="lg:col-span-9">
-              <div className="bg-white p-6 md:p-10 rounded-2xl shadow-lg border border-gray-200 min-h-[400px]">
+              <div className="bg-white dark:bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800 min-h-[400px]">
                 {children}
               </div>
             </div>
@@ -88,8 +90,6 @@ export default function DynamicSettingsPage() {
   const router = useRouter();
   const { user, loading: authLoading, logout, refreshUser } = useAuth();
   const { tab } = router.query;
-
-  console.log('Current Router Tab:', tab);
 
   useEffect(() => {
     if (!authLoading && !user) {

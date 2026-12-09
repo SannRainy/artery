@@ -1,38 +1,36 @@
 // client/src/pages/notifications.js
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '../contexts/AuthContexts';
 import { getNotifications, markNotificationsAsRead } from '../services/notifications';
-import { formatDate } from '../utils/helpers';
+import { formatDate, getImageUrl } from '../utils/helpers';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import Header from '../components/layout/Header';
-import { BellIcon as BellOutlineIcon, MegaphoneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
-import { UserGroupIcon, HeartIcon, ChatBubbleBottomCenterTextIcon } from '@heroicons/react/24/solid';
+import { BellIcon as BellOutlineIcon, ArrowLeftIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { UserGroupIcon, HeartIcon, ChatBubbleBottomCenterTextIcon, MegaphoneIcon } from '@heroicons/react/24/solid';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || '';
-
-const IkonNotifikasi = ({ tipe }) => {
-  const baseClass = "h-6 w-6 text-white";
-  switch (tipe) {
+const NotificationBadgeIcon = ({ type }) => {
+  const iconClass = 'h-3.5 w-3.5 text-white';
+  switch (type) {
     case 'follow':
-      return <div className="p-2 bg-blue-500 rounded-full"><UserGroupIcon className={baseClass} /></div>;
+      return <span className="p-1.5 bg-blue-500 rounded-full ring-2 ring-white dark:ring-gray-900"><UserGroupIcon className={iconClass} /></span>;
     case 'like':
-      return <div className="p-2 bg-red-500 rounded-full"><HeartIcon className={baseClass} /></div>;
+      return <span className="p-1.5 bg-red-500 rounded-full ring-2 ring-white dark:ring-gray-900"><HeartIcon className={iconClass} /></span>;
     case 'comment':
-      return <div className="p-2 bg-green-500 rounded-full"><ChatBubbleBottomCenterTextIcon className={baseClass} /></div>;
+      return <span className="p-1.5 bg-green-500 rounded-full ring-2 ring-white dark:ring-gray-900"><ChatBubbleBottomCenterTextIcon className={iconClass} /></span>;
     case 'reply':
-      return <div className="p-2 bg-indigo-500 rounded-full"><ChatBubbleBottomCenterTextIcon className={baseClass} /></div>;
+      return <span className="p-1.5 bg-indigo-500 rounded-full ring-2 ring-white dark:ring-gray-900"><ChatBubbleBottomCenterTextIcon className={iconClass} /></span>;
     case 'repost':
-      return <div className="p-2 bg-emerald-500 rounded-full"><MegaphoneIcon className={baseClass} /></div>;
+      return <span className="p-1.5 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-gray-900"><MegaphoneIcon className={iconClass} /></span>;
     default:
-      return <div className="p-2 bg-gray-500 rounded-full"><BellOutlineIcon className={baseClass} /></div>;
+      return <span className="p-1.5 bg-gray-500 rounded-full ring-2 ring-white dark:ring-gray-900"><BellOutlineIcon className={iconClass} /></span>;
   }
 };
 
 const NotificationItem = ({ notif }) => {
-  let message = '';
+  let message = 'memberi notifikasi baru.';
   let link = '/';
 
   switch (notif.type) {
@@ -57,64 +55,66 @@ const NotificationItem = ({ notif }) => {
       link = `/pins/${notif.entity_id}`;
       break;
     default:
-      message = 'memberi notifikasi baru.';
+      break;
   }
 
-  let actorAvatarSrc = '/img/default-avatar.png'; 
-  if (notif.actorAvatar) {
-    if (notif.actorAvatar.startsWith('/uploads/')) {
-      actorAvatarSrc = `${BASE_URL}${notif.actorAvatar}`;
-    } else {
-      
-      actorAvatarSrc = notif.actorAvatar;
-    }
-  }
-
-  const pinThumbnailSrc = notif.pinThumbnail?.startsWith('/uploads/') 
-    ? `${BASE_URL}${notif.pinThumbnail}` 
-    : notif.pinThumbnail;
-
+  const actorAvatarSrc = getImageUrl(notif.actorAvatar, '/img/default-avatar.png');
+  const pinThumbnailSrc = notif.pinThumbnail ? getImageUrl(notif.pinThumbnail) : null;
 
   return (
     <Link
       href={link}
-      className={`flex items-start p-4 gap-4 transition-colors duration-200 ${notif.is_read ? 'bg-white hover:bg-gray-50' : 'bg-blue-50 hover:bg-blue-100'}`}
+      className={`flex items-center justify-between px-4 py-3.5 gap-3 transition-colors ${
+        notif.is_read
+          ? 'hover:bg-gray-50 dark:hover:bg-gray-800/60'
+          : 'bg-red-50/50 dark:bg-red-950/20 hover:bg-red-50 dark:hover:bg-red-950/30'
+      }`}
     >
-      <IkonNotifikasi tipe={notif.type} />
-      <div className="flex-grow flex items-center gap-3">
-        <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-          <Image src={actorAvatarSrc} layout="fill" objectFit="cover" alt={notif.actorUsername} key={actorAvatarSrc} />
+      <div className="flex items-center gap-3.5 min-w-0">
+        <div className="relative flex-shrink-0">
+          <div className="relative w-11 h-11 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+            <Image src={actorAvatarSrc} fill sizes="44px" className="object-cover" alt={notif.actorUsername} />
+          </div>
+          <div className="absolute -bottom-1 -right-1">
+            <NotificationBadgeIcon type={notif.type} />
+          </div>
         </div>
-        <div>
-            <p className="text-sm text-gray-800">
-                <span className="font-bold">{notif.actorUsername}</span> {message}
-            </p>
-            <p className="text-xs text-gray-500 mt-1">{formatDate(notif.created_at)}</p>
+
+        <div className="min-w-0">
+          <p className="text-sm text-gray-800 dark:text-gray-100 leading-snug">
+            <span className="font-semibold">{notif.actorUsername}</span>{' '}
+            <span className="text-gray-600 dark:text-gray-300">{message}</span>
+          </p>
+          <p className="text-xs text-gray-400 mt-0.5">{formatDate(notif.created_at)}</p>
         </div>
       </div>
-      {notif.type !== 'follow' && pinThumbnailSrc && (
-        <div className="relative w-14 h-14 rounded-lg overflow-hidden ml-4 flex-shrink-0">
-          <Image src={pinThumbnailSrc} layout="fill" objectFit="cover" alt="Pin thumbnail" />
-        </div>
-      )}
+
+      <div className="flex items-center gap-2.5 flex-shrink-0">
+        {!notif.is_read && <span className="w-2 h-2 rounded-full bg-primary" />}
+        {notif.type !== 'follow' && pinThumbnailSrc && (
+          <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+            <Image src={pinThumbnailSrc} fill sizes="48px" className="object-cover" alt="Pin thumbnail" />
+          </div>
+        )}
+      </div>
     </Link>
   );
 };
-
-const dummyAnnouncements = [
-    { id: 1, title: "Update Pemeliharaan", message: "Akan ada maintenance server terjadwal pada hari Sabtu pukul 02:00 WIB.", time: "2 hari lalu" },
-    { id: 2, title: "Fitur Baru: Boards!", message: "Sekarang Anda dapat mengelompokkan pin favorit Anda ke dalam board. Coba sekarang!", time: "5 hari lalu" },
-];
 
 export default function NotificationsPage() {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
 
-  const markAsRead = useCallback(() => {
-    const hasUnread = notifications.some(n => !n.is_read);
-    if (hasUnread) {
-        markNotificationsAsRead().catch(err => console.error("Gagal menandai notifikasi:", err));
+  const markAsRead = useCallback(async () => {
+    const hasUnread = notifications.some((n) => !n.is_read);
+    if (!hasUnread) return;
+    try {
+      await markNotificationsAsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    } catch (err) {
+      console.error('Gagal menandai notifikasi:', err);
     }
   }, [notifications]);
 
@@ -122,79 +122,119 @@ export default function NotificationsPage() {
     if (isAuthenticated) {
       setLoading(true);
       getNotifications()
-        .then(data => setNotifications(data))
-        .catch(err => console.error("Gagal memuat notifikasi:", err))
+        .then((data) => setNotifications(Array.isArray(data) ? data : []))
+        .catch((err) => console.error('Gagal memuat notifikasi:', err))
         .finally(() => setLoading(false));
     }
   }, [isAuthenticated]);
 
-  useEffect(() => {
-    const handleFocus = () => markAsRead();
-    window.addEventListener('focus', handleFocus);
-    const timer = setTimeout(markAsRead, 3000); 
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.is_read).length,
+    [notifications]
+  );
 
-    return () => {
-      window.removeEventListener('focus', handleFocus);
-      clearTimeout(timer);
-    };
-  }, [markAsRead]);
+  const visibleNotifications = useMemo(
+    () => (filter === 'unread' ? notifications.filter((n) => !n.is_read) : notifications),
+    [notifications, filter]
+  );
 
-  if (authLoading) {
-    return <div className="h-screen flex items-center justify-center"><LoadingSpinner /></div>;
-  }
-  
-  if (!isAuthenticated) {
-    return <div className="h-screen flex items-center justify-center"><LoadingSpinner /></div>;
+  if (authLoading || !isAuthenticated) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
+        <LoadingSpinner />
+      </div>
+    );
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors">
       <Header />
-      <Head><title>Notifikasi | Artery Project</title></Head>
-      <main className="container mx-auto max-w-6xl px-4 pt-24 pb-8">
-        
-        <div className="flex items-center gap-4 mb-8">
-          <Link href="/" className="p-2 rounded-full hover:bg-gray-200 transition-colors" aria-label="Kembali ke beranda">
-            <ArrowLeftIcon className="h-6 w-6 text-gray-800" />
-          </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Pemberitahuan</h1>
-        </div>
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          <div className="w-full lg:w-2/3 bg-white shadow-md rounded-xl overflow-hidden border border-gray-200">
-            <div className="p-4 border-b">
-              <h2 className="text-lg font-bold">Aktivitas Terbaru</h2>
-            </div>
+      <Head>
+        <title>Aktivitas & Notifikasi | Artery Project</title>
+      </Head>
+
+      <main className="container mx-auto max-w-2xl px-4 pt-24 pb-24 md:pb-12">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+              aria-label="Kembali ke beranda"
+            >
+              <ArrowLeftIcon className="h-5 w-5 text-gray-800 dark:text-gray-200" />
+            </Link>
             <div>
-              {loading ? (
-                <div className="p-8 text-center"><LoadingSpinner /></div>
-              ) : notifications.length > 0 ? (
-                <div className="divide-y divide-gray-100">
-                  {notifications.map(notif => <NotificationItem key={notif.id} notif={notif} />)}
-                </div>
-              ) : (
-                <p className="text-center text-gray-500 p-8">Tidak ada aktivitas terbaru untuk Anda.</p>
-              )}
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Aktivitas</h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Interaksi terbaru pada pin dan profil Anda
+              </p>
             </div>
           </div>
-          <div className="w-full lg:w-1/3">
-             <div className="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200">
-                <div className="p-4 border-b">
-                    <h2 className="text-lg font-bold">Pengumuman</h2>
-                </div>
-                <div className="divide-y divide-gray-100">
-                    {dummyAnnouncements.map(item => (
-                        <div key={item.id} className="p-4">
-                            <div className='flex items-center gap-3 mb-2'>
-                                <MegaphoneIcon className="h-5 w-5 text-primary"/>
-                                <h3 className="font-semibold text-gray-800">{item.title}</h3>
-                            </div>
-                            <p className="text-sm text-gray-600">{item.message}</p>
-                            <p className="text-xs text-gray-400 mt-2">{item.time}</p>
-                        </div>
-                    ))}
-                </div>
-             </div>
+
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={markAsRead}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:bg-primary/10 px-3 py-1.5 rounded-full transition"
+            >
+              <CheckIcon className="h-4 w-4" />
+              Tandai dibaca
+            </button>
+          )}
+        </div>
+
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+          <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-gray-800">
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                filter === 'all'
+                  ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+              }`}
+            >
+              Semua
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('unread')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition inline-flex items-center gap-1.5 ${
+                filter === 'unread'
+                  ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+              }`}
+            >
+              Belum Dibaca
+              {unreadCount > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-primary text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
           </div>
+
+          {loading ? (
+            <div className="p-10 flex justify-center">
+              <LoadingSpinner />
+            </div>
+          ) : visibleNotifications.length > 0 ? (
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+              {visibleNotifications.map((notif) => (
+                <NotificationItem key={notif.id} notif={notif} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-14 px-6">
+              <BellOutlineIcon className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {filter === 'unread' ? 'Semua notifikasi sudah dibaca.' : 'Belum ada aktivitas terbaru.'}
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                Like, komentar, repost, dan pengikut baru akan muncul di sini.
+              </p>
+            </div>
+          )}
         </div>
       </main>
     </div>

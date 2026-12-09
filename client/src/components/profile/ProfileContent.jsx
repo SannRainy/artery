@@ -50,7 +50,7 @@ const ProfileContent = ({ userId, activeTab, onPinClick }) => {
   if (loading) return <div className="text-center py-8"><LoadingSpinner /></div>;
 
   return (
-    <div className="bg-white rounded-lg border border-gray-110 shadow p-4 md:p-6 w-[99.2%]">
+    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 md:p-6 w-full">
       {activeTab === 'pins' && <UserPins pins={content} onPinClick={onPinClick} />}
       {activeTab === 'boards' && <UserBoards userId={userId} onPinClick={onPinClick} />}
       {activeTab === 'liked' && <UserPins pins={content} onPinClick={onPinClick} />}
