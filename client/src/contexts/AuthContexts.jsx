@@ -1,7 +1,12 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import Cookies from 'js-cookie'
 import { useRouter } from 'next/router'
-import { login as authLogin, register as authRegister, getCurrentUser } from '../services/auth'
+import {
+  login as authLogin,
+  demoLogin as authDemoLogin,
+  register as authRegister,
+  getCurrentUser,
+} from '../services/auth'
 
 const AuthContext = createContext()
 
@@ -58,6 +63,21 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
+  const loginWithDemo = async () => {
+    try {
+      const data = await authDemoLogin()
+      if (!data?.token || !data?.user) {
+        throw new Error('Demo login gagal. Coba lagi.')
+      }
+      localStorage.setItem('token', data.token)
+      setUser(data.user)
+      return { success: true }
+    } catch (err) {
+      console.warn('Demo login gagal:', err?.message)
+      throw err
+    }
+  }
+
   const register = async (username, email, password) => {
     try {
       const response = await authRegister(username, email, password)
@@ -97,6 +117,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     isAuthenticated: !!user,
     login,
+    loginWithDemo,
     register,
     logout,
     refreshUser: loadUser

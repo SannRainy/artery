@@ -18,6 +18,20 @@ export const login = async (email, password) => {
   }
 };
 
+export const demoLogin = async () => {
+  try {
+    const response = await api.post('/users/demo-login');
+    const token = response.data?.token;
+    if (token) {
+      Cookies.set('token', token, { expires: 1 });
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    }
+    return response.data;
+  } catch (error) {
+    handleError(error, 'Demo login failed');
+  }
+};
+
 export const register = async (username, email, password) => {
   try {
     const response = await api.post('/users/register', { username, email, password });

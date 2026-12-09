@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "scripts": {
     "start": "npm run start --workspace server",
-    "dev": "npm run dev --workspace client"
+    "dev": "npm run dev --workspace client",
+    "build": "npm run build --workspace client",
+    "test": "npm test --workspace client"
   },
   "workspaces": [
     "client",

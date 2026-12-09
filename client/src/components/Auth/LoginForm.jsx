@@ -22,7 +22,7 @@ const schema = yup.object().shape({
 
 export default function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, loginWithDemo } = useAuth();
   
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -91,6 +91,22 @@ export default function LoginForm() {
     }
   };
 
+  const handleDemoLogin = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      await loginWithDemo();
+      toast.success('Masuk dengan akun demo!');
+      router.push('/');
+    } catch (err) {
+      const message = err?.message || 'Gagal masuk ke akun demo.';
+      setErrorMessage(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {errorMessage && <div className="text-red-500 text-sm mb-4">{errorMessage}</div>}
@@ -145,6 +161,15 @@ export default function LoginForm() {
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? <LoadingSpinner /> : 'Sign in'}
       </Button>
+
+      <button
+        type="button"
+        onClick={handleDemoLogin}
+        disabled={loading}
+        className="w-full py-2.5 px-4 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 transition disabled:opacity-50"
+      >
+        Masuk dengan Akun Demo (1-Klik)
+      </button>
 
       <div className="text-sm text-center">
         Don't have an account?{' '}

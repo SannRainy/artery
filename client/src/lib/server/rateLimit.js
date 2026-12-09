@@ -1,4 +1,4 @@
-import { sendError } from './apiResponse';
+import { sendError } from './apiResponse.js';
 
 const globalForRateLimit = globalThis;
 if (!globalForRateLimit.__arteryRateLimitStore) {

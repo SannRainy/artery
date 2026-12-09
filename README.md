@@ -1,110 +1,114 @@
-# Artery Project
+# Artery Project — Visual Discovery & Social Creative Platform
 
-Artery adalah aplikasi web berbagi karya seni dan inspirasi visual (bergaya Pinterest) yang dibangun dengan arsitektur monorepo npm workspaces: **Next.js** di sisi frontend (`client/`) dan **Express.js + Knex.js** di sisi backend (`server/`).
+**Artery** adalah platform *visual discovery & social creative* yang memadukan pengalaman **Pinterest** (Masonry visual discovery, Boards, Multi-tag), **Instagram** (Profil kreator, Followers/Following, Direct Messages), dan **Threads** (Nested replies, Comment likes, Repost/Quote).
+
+Dibangun dengan arsitektur **Full-Stack Next.js (Pages Router + Serverless API Routes)** yang di-deploy ke **Vercel**, didukung **Supabase PostgreSQL** (via Knex.js + Transaction Pooler) dan **Supabase Storage**.
+
+---
 
 ## Fitur Utama
 
-- **Eksplorasi & Pencarian Pin**: Feed pin dengan layout masonry, filter kategori (`Pixel char`, `Illustration`, `Sketsa anime`, `Sketsa`, `Ilustrasi karakter`), dan pencarian dengan debounce.
-- **Interaksi Pin**: Upload pin baru (disimpan ke Supabase Storage), like, dan komentar.
-- **Profil & Sosial**: Halaman profil pengguna (`/users/[id]`), edit profil & avatar, follow/unfollow pengguna, serta linked accounts.
-- **Pesan & Notifikasi**: Percakapan antar pengguna (`/messages`) dan notifikasi aktivitas (`/notifications`).
-- **Autentikasi & Keamanan**: Registrasi, login berbasis JWT, verifikasi email (`/verify-email/[token]`), serta ubah password (`/settings/[tab]`).
+### 1. Visual Discovery (Pinterest-style)
+- **Feed Switcher**: Tab **Untuk Anda** (ranking kombinasi engagement & recency), **Mengikuti**, dan **Terbaru**.
+- **Masonry Grid & Infinite Scroll**: Mendukung *cursor-based pagination* & *skeleton loading*.
+- **Boards / Koleksi**: Buat board publik maupun privat, simpan/hapus pin ke board, dan kelola board di profil.
+- **Multi-tag & Smart Search**: Hingga 8 tag per pin, pencarian dengan debounce, riwayat pencarian (`localStorage`), dan saran judul.
+
+### 2. Social Ecosystem (Instagram × Threads-style)
+- **Nested Comments & Comment Likes**: Balas komentar secara berjenjang dan sukai komentar.
+- **Repost / Quote**: Bagikan ulang pin dengan catatan quote singkat (maks. 280 karakter).
+- **Creator Profile**: Statistik kreator (Pins, Followers, Following), tab **Pins**, **Boards**, **Disukai**, dan **Activity**.
+- **Direct Messages & Notifications**: Pesan antar pengguna dan notifikasi dengan badge unread otomatis di header.
+- **Content Moderation**: Fitur **Laporkan** (pin, komentar, pengguna) melalui `POST /api/v1/reports`.
+
+### 3. Security, UX & Production Readiness
+- **Rate Limiting**: Proteksi brute-force per IP pada endpoint autentikasi (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/resend-verification`, `/demo-login`).
+- **Upload Security**: Validasi MIME type, ekstensi, ukuran file, dan **magic-byte signature** (JPEG, PNG, GIF, WEBP).
+- **Fallback Verification & Reset Password**: Pop-up kode verifikasi/reset backup otomatis muncul jika email API (SendGrid) belum dikonfigurasi.
+- **1-Click Demo Login**: Pengunjung/recruiter dapat langsung masuk dengan 1 klik di `/login`.
+- **Dark Mode & Mobile Navigation**: Toggle tema terang/gelap dan *bottom navigation bar* untuk layar mobile.
+
+---
+
+## Arsitektur Sistem
+
+```mermaid
+flowchart LR
+  User["Browser / Mobile"] --> NextUI["Next.js Pages & React UI"]
+  NextUI --> API["Next.js Serverless API (/api/v1/*)"]
+  API --> RateLimit["Rate Limiter & Auth JWT"]
+  API --> Upload["Magic-Byte Upload Validator"]
+  RateLimit --> DB["Supabase PostgreSQL (Knex Pooler)"]
+  Upload --> Storage["Supabase Storage (pins & avatars)"]
+  API --> Email["SendGrid / Backup Pop-up Fallback"]
+```
+
+---
+
+## Skema Database (Ringkas)
+
+```mermaid
+erDiagram
+  users ||--o{ pins : creates
+  users ||--o{ boards : owns
+  boards ||--o{ board_pins : contains
+  pins ||--o{ board_pins : saved_in
+  pins ||--o{ pin_tags : has
+  tags ||--o{ pin_tags : categorizes
+  pins ||--o{ pin_likes : receives
+  pins ||--o{ pin_comments : has
+  pin_comments ||--o{ pin_comments : replies_to
+  pin_comments ||--o{ comment_likes : receives
+  pins ||--o{ pin_reposts : shared_as
+  users ||--o{ follows : follows
+  users ||--o{ notifications : receives
+  users ||--o{ reports : submits
+```
+
+---
 
 ## Tech Stack
 
-### Frontend (`client/`)
-- **Framework**: Next.js 15 (`pages` router) + React 19
-- **Styling**: Tailwind CSS 3 + PostCSS + Autoprefixer
-- **HTTP Client**: Axios (dengan interceptor JWT dari cookie)
-- **UI & Form**: Heroicons, React Icons, Framer Motion, React Masonry CSS, React Toastify, React Hook Form + Yup
+- **Frontend**: Next.js 15 (Pages Router), React 19, Tailwind CSS 3 (`darkMode: 'class'`), React Hook Form + Yup, Axios, React Masonry CSS, React Toastify, Heroicons, React Icons
+- **Backend (Serverless)**: Next.js API Routes (`/api/v1/*`), Knex.js, PostgreSQL (`pg`), JWT (`jsonwebtoken`), Bcrypt, Formidable
+- **Storage & Infra**: Supabase Storage, Vercel, GitHub Actions CI
+- **Testing**: Node.js built-in test runner (`node --test`) + Playwright E2E smoke spec
 
-### Backend (`server/`)
-- **Framework**: Express.js 4
-- **Database & Query Builder**: PostgreSQL (`pg`) melalui Knex.js + `knex-paginate` (MySQL2 untuk environment `test`)
-- **Storage**: Supabase Storage (`@supabase/supabase-js`) + Multer (memory storage, maks 5 MB)
-- **Keamanan & Middleware**: Helmet, CORS, `express-rate-limit`, Compression, Morgan, JWT (`jsonwebtoken`), Bcrypt
-- **Email**: Nodemailer / SendGrid (`SENDGRID_API_KEY`, `SENDER_EMAIL`)
-- **Testing**: Jest + Supertest
+---
 
-## Struktur Repositori
-
-```text
-artery/
-├── client/                  # Frontend Next.js (workspace: artery_frontend)
-│   ├── next.config.js       # Konfigurasi Next.js & image remotePatterns
-│   ├── generate-sitemap.mjs # Script postbuild untuk generate public/sitemap.xml
-│   └── src/
-│       ├── components/      # Auth, layout, messages, pins, profile, settings, ui
-│       ├── contexts/        # AuthContexts.jsx
-│       ├── hooks/           # Custom React hooks
-│       ├── lib/             # API helpers (api/profile.js) & errorHandler
-│       ├── pages/           # Halaman Next.js & API route (/api/proxy)
-│       ├── services/        # Axios instance (api.js), auth.js, pins.js, dll.
-│       ├── styles/          # Global CSS
-│       └── utils/           # Helper functions
-├── server/                  # Backend Express.js (workspace: artery_backend)
-│   ├── app.js               # Entry point Express, middleware, CORS, error handler
-│   ├── knexfile.js          # Konfigurasi Knex (development, production, test)
-│   ├── middleware/          # Auth middleware (authenticate, optionalAuth)
-│   ├── migrations/          # Skema database Knex (0001 - 0009)
-│   ├── routes/              # users, pins, tags, messages, notifications, linkedAccounts
-│   └── utils/               # supabaseClient.js, dll.
-└── package.json             # Root npm workspaces
-```
-
-## Instalasi & Menjalankan Lokal
+## Menjalankan Secara Lokal
 
 ### 1. Install Dependencies
-Jalankan dari root repositori:
 ```bash
 npm install
 ```
 
-### 2. Konfigurasi Environment Variables
-
-#### Backend (`server/.env` atau root `.env`)
-`server/app.js` memuat `.env` dari root repositori (`../.env` relatif terhadap `server/`).
+### 2. Konfigurasi Environment (`client/.env.local`)
 ```env
-NODE_ENV=development
-PORT=3000
-DATABASE_URL=postgresql://user:password@host:port/database
+DATABASE_URL=postgresql://user:password@host:6543/postgres
 JWT_SECRET=your_jwt_secret
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_KEY=your_supabase_service_role_key
-FRONTEND_URL=http://localhost:3001
-SENDER_EMAIL=noreply@arteryproject.me
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+# Opsional (jika tidak diisi, mode pop-up backup aktif otomatis):
 SENDGRID_API_KEY=your_sendgrid_api_key
+SENDER_EMAIL=noreply@arteryproject.me
 ```
 
-#### Frontend (`client/.env.local`)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
-NEXT_PUBLIC_BASE_URL=http://localhost:3001
-```
-
-### 3. Migrasi Database
+### 3. Jalankan Development Server
 ```bash
-npm --workspace server run migrate
-```
-
-### 4. Jalankan Development Server
-Jalankan di dua terminal terpisah:
-```bash
-# Terminal 1 - Backend (default port 3000)
-npm run start
-# atau mode watch:
-npm --workspace server run dev
-
-# Terminal 2 - Frontend (port 3001)
 npm run dev
 ```
+Aplikasi berjalan di `http://localhost:3001`.
 
-### 5. Testing (Backend)
+### 4. Jalankan Automated Tests & Build
 ```bash
-npm --workspace server test
+npm test
+npm run build
 ```
 
-## Deployment
+---
 
-- **Frontend (Vercel)**: Atur **Root Directory** ke `client` dan set `NEXT_PUBLIC_API_URL` ke `<URL_BACKEND>/api/v1`. Script `postbuild` akan otomatis menjalankan `node generate-sitemap.mjs`.
-- **Backend (Railway / Node host)**: Jalankan `npm --workspace server start` (atau dari direktori `server/`: `npm start`) dengan seluruh environment variable backend terkonfigurasi.
+## Studi Kasus Teknis (Portfolio Highlights)
+1. **Migrasi Backend Express → Serverless Next.js (Vercel)**: Menghindari batas koneksi *Session Mode* dengan pooling terkontrol (`max: 2`, `idleTimeoutMillis`) dan index database (`0010_add_performance_indexes.js`).
+2. **Keamanan Upload Tanpa Trust Header**: Validasi *magic-byte signature* pada buffer gambar di `client/src/lib/server/upload.js` untuk mencegah upload file palsu yang hanya mengganti `Content-Type` atau ekstensi.
+3. **Single-Use Reset Password Tanpa Migrasi Kolom**: Token JWT reset password menyertakan potongan signature hash password saat ini (`pwdSig`), sehingga token otomatis hangus begitu password berhasil diubah.
