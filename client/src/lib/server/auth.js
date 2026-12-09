@@ -13,13 +13,17 @@ function extractToken(req) {
   return null;
 }
 
+export function getJwtSecret() {
+  return process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET;
+}
+
 export function getOptionalUser(req) {
   const token = extractToken(req);
   if (!token) return null;
 
-  const secretKey = process.env.JWT_SECRET;
+  const secretKey = getJwtSecret();
   if (!secretKey) {
-    console.warn('Missing JWT_SECRET in environment; treating request as guest.');
+    console.warn('Missing JWT_SECRET / SUPABASE_JWT_SECRET in environment; treating request as guest.');
     return null;
   }
 
@@ -44,7 +48,7 @@ export function requireAuth(req, res) {
     return null;
   }
 
-  const secretKey = process.env.JWT_SECRET;
+  const secretKey = getJwtSecret();
   if (!secretKey) {
     res.status(500).json({
       error: {

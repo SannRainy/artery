@@ -7,10 +7,18 @@ export default async function handler(req, res) {
   }
 
   const envCheck = {
-    DATABASE_URL: Boolean(process.env.DATABASE_URL),
-    JWT_SECRET: Boolean(process.env.JWT_SECRET),
-    SUPABASE_URL: Boolean(process.env.SUPABASE_URL),
-    SUPABASE_SERVICE_KEY: Boolean(process.env.SUPABASE_SERVICE_KEY),
+    DATABASE_CONNECTION: Boolean(
+      process.env.DATABASE_URL ||
+        process.env.POSTGRES_URL ||
+        process.env.POSTGRES_PRISMA_URL ||
+        process.env.POSTGRES_URL_NON_POOLING ||
+        (process.env.POSTGRES_POOLER_HOST && process.env.POSTGRES_USER && process.env.POSTGRES_PASSWORD)
+    ),
+    JWT_SECRET: Boolean(process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET),
+    SUPABASE_URL: Boolean(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL),
+    SUPABASE_SERVICE_KEY: Boolean(
+      process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
+    ),
   };
 
   try {

@@ -7,7 +7,8 @@ export async function getServerSideProps(context) {
   const token = cookies.token || '';
 
   try {
-    const decoded = verify(token, process.env.JWT_SECRET);
+    const secret = process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET;
+    const decoded = verify(token, secret);
     return {
       props: {
         userId: decoded.id, 

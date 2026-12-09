@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { getDb } from '../../../../lib/server/db';
-import { methodNotAllowed } from '../../../../lib/server/auth';
+import { getJwtSecret, methodNotAllowed } from '../../../../lib/server/auth';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -34,7 +34,12 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: { message: 'Invalid credentials', timestamp } });
     }
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+      return res.status(500).json({ error: { message: 'Server misconfiguration', timestamp } });
+    }
+
+    const token = jwt.sign({ id: user.id }, jwtSecret, { expiresIn: '1h' });
 
     return res.status(200).json({
       user: {
