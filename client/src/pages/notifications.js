@@ -11,7 +11,7 @@ import Header from '../components/layout/Header';
 import { BellIcon as BellOutlineIcon, MegaphoneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { UserGroupIcon, HeartIcon, ChatBubbleBottomCenterTextIcon } from '@heroicons/react/24/solid';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || '';
 
 const IkonNotifikasi = ({ tipe }) => {
   const baseClass = "h-6 w-6 text-white";

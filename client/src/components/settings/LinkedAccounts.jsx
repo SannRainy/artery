@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import Image from 'next/image';
 import Button from '../ui/Button';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || '';
 
 export default function LinkedAccounts({ currentUser }) {
   const [linkedAccounts, setLinkedAccounts] = useState([]);

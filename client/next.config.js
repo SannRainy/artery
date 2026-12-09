@@ -11,10 +11,6 @@ module.exports = {
       },
 
       {
-        protocol: 'https',
-        hostname: '*.up.railway.app',
-      },
-      {
         protocol: 'http',
         hostname: 'localhost',
       }

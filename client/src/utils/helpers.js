@@ -14,7 +14,7 @@ export const getImageUrl = (url, defaultImg = '/img/default-pin.png') => {
     return url;
   }
 
-  const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+  const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || '';
   return `${BASE_URL}${url}`;
 };
 

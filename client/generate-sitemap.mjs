@@ -34,24 +34,25 @@ async function generateSitemap() {
   // Contoh: Ambil semua ID pin dari backend Anda
   // Anda perlu menyesuaikan URL API ini dengan URL backend Anda yang sebenarnya
   const dynamicPageUrls = [];
-  try {
-    const pinsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1'}/pins?limit=1000`);
-    if (pinsResponse.ok) {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (apiUrl && apiUrl.startsWith('http')) {
+    try {
+      const pinsResponse = await fetch(`${apiUrl}/pins?limit=1000`);
+      if (pinsResponse.ok) {
         const pinsData = await pinsResponse.json();
         const pins = pinsData.data || [];
-        pins.forEach(pin => {
-            dynamicPageUrls.push(`${siteUrl}/pins/${pin.id}`);
+        pins.forEach((pin) => {
+          dynamicPageUrls.push(`${siteUrl}/pins/${pin.id}`);
         });
         console.log(`Found ${pins.length} dynamic pin pages.`);
-    } else {
+      } else {
         console.warn('Could not fetch pins for sitemap, server responded with:', pinsResponse.status);
+      }
+    } catch (error) {
+      console.warn('Could not fetch dynamic pages for sitemap:', error.message);
     }
-
-    // Lakukan hal yang sama untuk profil pengguna
-    // (Ini hanya contoh, API untuk mengambil semua user mungkin tidak ada)
-
-  } catch (error) {
-    console.warn('Could not fetch dynamic pages for sitemap:', error.message);
+  } else {
+    console.log('Skipping dynamic pin fetch during build (using same-origin /api/v1).');
   }
 
 

@@ -10,7 +10,7 @@ import { PaperAirplaneIcon, ArrowLeftIcon, UserPlusIcon } from '@heroicons/react
 import { formatDate } from '../utils/helpers';
 import FindUserModal from '../components/messages/FindUserModal';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || '';
 
 export default function MessagesPage() {
   const { user, loading: authLoading, isAuthenticated } = useAuth();

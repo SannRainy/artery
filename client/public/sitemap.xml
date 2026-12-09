@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  
+    <url>
+      <loc>https://arteryproject.me/404</loc>
+      <lastmod>2026-12-09T02:17:20.678Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/login</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/messages</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/notifications</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/register</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/pins/[id]</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/verify-email/[token]</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/users/[id]</loc>
+      <lastmod>2026-12-09T02:17:20.679Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+</urlset>
