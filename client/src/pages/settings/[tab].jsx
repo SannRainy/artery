@@ -1,6 +1,7 @@
 // client/src/pages/settings/[tab].jsx
 import { useEffect } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../contexts/AuthContexts';
@@ -13,7 +14,7 @@ import Preferences from '../../components/settings/Preferences';
 import SafetySettings from '../../components/settings/SafetySettings';
 import NotificationSettings from '../../components/settings/NotificationSettings';
 
-function SettingsPageLayout({ activeTab, onLogout, children }) {
+function SettingsPageLayout({ user, activeTab, onLogout, children }) {
   return (
     <>
       <Head>
@@ -22,7 +23,7 @@ function SettingsPageLayout({ activeTab, onLogout, children }) {
 
       <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-24 md:pb-12 transition-colors">
         <Header />
-        <main className="container mx-auto max-w-4xl px-4 py-6">
+        <main className="container mx-auto max-w-6xl px-4 py-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <Link
@@ -50,14 +51,39 @@ function SettingsPageLayout({ activeTab, onLogout, children }) {
             </button>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6 items-start">
-            <aside className="w-full lg:w-56 flex-shrink-0">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <aside className="lg:col-span-3">
               <SettingsSidebar active={activeTab} />
             </aside>
 
-            <section className="flex-1 w-full bg-white dark:bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800 min-h-[400px]">
+            <section className="lg:col-span-5 bg-white dark:bg-gray-900 p-6 md:p-7 rounded-2xl border border-gray-200 dark:border-gray-800 min-h-[460px]">
               {children}
             </section>
+
+            <aside className="lg:col-span-4">
+              <div className="relative h-64 lg:h-[460px] rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+                <Image
+                  src="/img/default-bg.jpg"
+                  alt="Artery Visual Showcase"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 33vw"
+                  className="object-cover"
+                  priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 text-white space-y-1.5">
+                  <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase rounded-full bg-white/20 backdrop-blur-sm">
+                    Artery Studio
+                  </span>
+                  <h2 className="text-xl font-bold leading-snug">
+                    No Art, No Game, No Life.
+                  </h2>
+                  <p className="text-xs text-white/80">
+                    Masuk sebagai <span className="font-semibold text-white">@{user?.username}</span>
+                  </p>
+                </div>
+              </div>
+            </aside>
           </div>
         </main>
       </div>
@@ -111,7 +137,7 @@ export default function DynamicSettingsPage() {
   };
 
   return (
-    <SettingsPageLayout activeTab={tab} onLogout={logout}>
+    <SettingsPageLayout user={user} activeTab={tab} onLogout={logout}>
       {renderContent()}
     </SettingsPageLayout>
   );
