@@ -1,128 +1,117 @@
 // client/src/pages/settings/[tab].jsx
-
 import { useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../contexts/AuthContexts';
-
-// Import komponen
 import SettingsSidebar from '../../components/settings/SettingsSidebar';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Header from '../../components/layout/Header';
-import Footer from '../../components/layout/Footer'; 
-import { FiLogOut, FiUser } from 'react-icons/fi';
-
-// Import konten tab
-import EditProfileForm from '../../components/profile/EditProfileForm';
-import LinkedAccounts from '../../components/settings/LinkedAccounts'; 
-import Preferences from '../../components/settings/Preferences';    
+import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
+import LinkedAccounts from '../../components/settings/LinkedAccounts';
+import Preferences from '../../components/settings/Preferences';
 import SafetySettings from '../../components/settings/SafetySettings';
 import NotificationSettings from '../../components/settings/NotificationSettings';
 
-// Komponen Layout untuk Halaman Pengaturan
-function SettingsPageLayout({ user, activeTab, onLogout, children }) {
-
+function SettingsPageLayout({ activeTab, onLogout, children }) {
   return (
     <>
       <Head>
-        <title>{`Settings - ${activeTab}`} | Artery</title>
+        <title>Pengaturan | Artery Project</title>
       </Head>
 
-      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-20 md:pb-8 transition-colors">
+      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-24 md:pb-12 transition-colors">
         <Header />
-        <main className="container mx-auto max-w-6xl px-4 py-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            {/* Sidebar Kiri */}
-            <div className="lg:col-span-3">
-              <div className="p-4 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
-                <h3 className="font-bold text-lg mb-4 px-2 text-gray-900 dark:text-white">Profile settings</h3>
-                <nav className="flex flex-col space-y-1">
-                    <SettingsSidebar active={activeTab} />
-                </nav>
-                <div className="border-t dark:border-gray-800 my-4"></div>
-                <Link
-                  href={`/users/${user.id}`}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl font-semibold text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
-                >
-                  <FiUser className="h-5 w-5" />
-                  <span>Kembali ke Profil</span>
-                </Link>
-                
-                <div className="border-t dark:border-gray-800 my-4"></div>
-                <button 
-                  onClick={onLogout}
-                  className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl font-semibold text-sm text-gray-600 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-600 transition-colors"
-                >
-                  <FiLogOut className="h-5 w-5" />
-                  <span>Log out</span>
-                </button>
+        <main className="container mx-auto max-w-4xl px-4 py-6">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                aria-label="Kembali ke Beranda"
+              >
+                <FiArrowLeft className="h-5 w-5 text-gray-800 dark:text-gray-200" />
+              </Link>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Pengaturan</h1>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Kelola preferensi akun, keamanan, dan notifikasi
+                </p>
               </div>
             </div>
 
-            {/* Konten Kanan */}
-            <div className="lg:col-span-9">
-              <div className="bg-white dark:bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800 min-h-[400px]">
-                {children}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+            >
+              <FiLogOut className="h-4 w-4" />
+              Logout
+            </button>
           </div>
-          
-          {/* Integrasi Footer */}
-          <Footer />
+
+          <div className="flex flex-col lg:flex-row gap-6 items-start">
+            <aside className="w-full lg:w-56 flex-shrink-0">
+              <SettingsSidebar active={activeTab} />
+            </aside>
+
+            <section className="flex-1 w-full bg-white dark:bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800 min-h-[400px]">
+              {children}
+            </section>
+          </div>
         </main>
       </div>
     </>
   );
 }
 
-// Komponen Halaman Dinamis
 export default function DynamicSettingsPage() {
   const router = useRouter();
-  const { user, loading: authLoading, logout, refreshUser } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const { tab } = router.query;
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.replace(`/login?returnUrl=/settings/profile`);
+      router.replace('/login?returnUrl=/settings/preferences');
+    } else if (tab === 'profile') {
+      router.replace('/settings/preferences');
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, tab, router]);
 
-  if (authLoading || !user || !tab) {
+  if (authLoading || !user || !tab || tab === 'profile') {
     return (
-      <div className="flex justify-center items-center h-screen bg-gray-50">
+      <div className="flex justify-center items-center h-screen bg-gray-50 dark:bg-gray-950">
         <LoadingSpinner />
       </div>
     );
   }
 
   const renderContent = () => {
-    const validTabs = ['profile', 'safety', 'preferences', 'notifications', 'linked-accounts'];
-    if (!validTabs.includes(tab)) {
-      return <div className="text-center py-10">
-        <h3 className="text-xl font-bold">Halaman Pengaturan Tidak Ditemukan</h3>
-        <p className="text-gray-500">Silakan pilih menu pengaturan yang valid dari samping.</p>
-      </div>;
-    }   
     switch (tab) {
-      case 'profile':
-        return <EditProfileForm currentUser={user} onProfileUpdated={refreshUser} />;
-      case 'safety':
-        return <SafetySettings currentUser={user} />;
       case 'preferences':
         return <Preferences currentUser={user} />;
+      case 'safety':
+        return <SafetySettings currentUser={user} />;
       case 'notifications':
         return <NotificationSettings currentUser={user} />;
       case 'linked-accounts':
         return <LinkedAccounts currentUser={user} />;
-       default:
-        return <LoadingSpinner />;
+      default:
+        return (
+          <div className="text-center py-10 space-y-2">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+              Halaman Pengaturan Tidak Ditemukan
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Silakan pilih menu pengaturan di samping.
+            </p>
+          </div>
+        );
     }
   };
 
   return (
-    <SettingsPageLayout user={user} activeTab={tab} onLogout={logout}>
+    <SettingsPageLayout activeTab={tab} onLogout={logout}>
       {renderContent()}
     </SettingsPageLayout>
   );

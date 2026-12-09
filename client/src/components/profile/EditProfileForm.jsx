@@ -11,7 +11,7 @@ import Button from '../ui/Button';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || '';
 
-export default function EditProfileForm({ currentUser, onProfileUpdated }) {
+export default function EditProfileForm({ currentUser, onProfileUpdated, onClose }) {
   const router = useRouter();
   const { register, handleSubmit, reset, formState: { errors, isDirty, dirtyFields } } = useForm({
     defaultValues: {
@@ -82,7 +82,11 @@ export default function EditProfileForm({ currentUser, onProfileUpdated }) {
       const response = await api.put(`/users/${currentUser.id}`, formData);
       toast.success('Profil berhasil diperbarui!');
       if (onProfileUpdated) onProfileUpdated(response.data);
-      router.push(`/users/${currentUser.id}`);
+      if (onClose) {
+        onClose();
+      } else {
+        router.push(`/users/${currentUser.id}`);
+      }
       
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Gagal memperbarui profil.');
