@@ -66,7 +66,13 @@ export default function Home() {
         setPins(newPins);
       }
 
-      setHasMore(pagination ? pageNum < pagination.totalPages : newPins.length > 0);
+      setHasMore(
+        typeof pagination?.hasMore === 'boolean'
+          ? pagination.hasMore
+          : pagination?.totalPages
+            ? pageNum < pagination.totalPages
+            : newPins.length > 0
+      );
     } catch (err) {
       console.error('Failed to fetch pins:', err);
       setError('Gagal memuat pin.');
