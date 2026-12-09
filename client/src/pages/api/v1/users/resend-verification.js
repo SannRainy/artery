@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { getDb } from '../../../../lib/server/db';
-import { sendEmail } from '../../../../lib/server/email';
+import { sendEmail, isEmailConfigured } from '../../../../lib/server/email';
 import { methodNotAllowed } from '../../../../lib/server/auth';
 
 export default async function handler(req, res) {
@@ -38,21 +38,43 @@ export default async function handler(req, res) {
     const baseUrl =
       process.env.FRONTEND_URL ||
       process.env.NEXT_PUBLIC_BASE_URL ||
-      (req.headers.host ? `https://${req.headers.host}` : '');
+      (req.headers.host
+        ? `${req.headers['x-forwarded-proto'] || (req.headers.host.includes('localhost') ? 'http' : 'https')}://${req.headers.host}`
+        : '');
     const verificationUrl = `${baseUrl}/verify-email/${verificationToken}`;
 
-    await sendEmail({
-      to: email,
-      subject: 'Selamat Datang! Verifikasi Akun Artery Anda',
-      html: `
-        <h1>Selamat Datang di Artery!</h1>
-        <p>Silakan klik link di bawah ini untuk memverifikasi email Anda:</p>
-        <a href="${verificationUrl}">${verificationUrl}</a>
-        <p>Link ini akan kedaluwarsa dalam 1 jam.</p>
-      `,
-    });
+    let emailSent = false;
+    if (isEmailConfigured()) {
+      try {
+        await sendEmail({
+          to: email,
+          subject: 'Selamat Datang! Verifikasi Akun Artery Anda',
+          html: `
+            <h1>Selamat Datang di Artery!</h1>
+            <p>Silakan klik link di bawah ini untuk memverifikasi email Anda:</p>
+            <a href="${verificationUrl}">${verificationUrl}</a>
+            <p>Link ini akan kedaluwarsa dalam 1 jam.</p>
+          `,
+        });
+        emailSent = true;
+      } catch (emailError) {
+        console.error(`Failed to resend verification email to ${email}:`, emailError);
+      }
+    }
+
+    if (!emailSent) {
+      return res.status(200).json({
+        emailSent: false,
+        message: 'Email API belum tersedia. Gunakan kode verifikasi backup berikut.',
+        backupVerification: {
+          code: verificationToken,
+          url: `/verify-email/${verificationToken}`,
+        },
+      });
+    }
 
     return res.status(200).json({
+      emailSent: true,
       message: 'If an account with that email exists, a new verification link has been sent.',
     });
   } catch (err) {

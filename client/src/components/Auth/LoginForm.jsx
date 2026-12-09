@@ -12,6 +12,7 @@ import { resendVerificationEmail } from '../../services/auth';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import BackupVerificationModal from './BackupVerificationModal';
 
 const schema = yup.object().shape({
   email: yup.string().email('Format email tidak valid').required('Email wajib diisi'),
@@ -26,6 +27,7 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showResend, setShowResend] = useState(false);
+  const [backupVerification, setBackupVerification] = useState(null);
   
   const { register, handleSubmit, formState: { errors }, getValues } = useForm({
     resolver: yupResolver(schema),
@@ -73,8 +75,13 @@ export default function LoginForm() {
     
     try {
       const response = await resendVerificationEmail(email);
-      toast.success(response.message || 'Email verifikasi baru telah dikirim.');
-      setShowResend(false);
+      if (response?.emailSent === false && response?.backupVerification?.code) {
+        setBackupVerification(response.backupVerification);
+        toast.info('Email API tidak tersedia. Gunakan kode verifikasi backup di pop up.');
+      } else {
+        toast.success(response.message || 'Email verifikasi baru telah dikirim.');
+        setShowResend(false);
+      }
     } catch (err) {
       const message = err.response?.data?.error?.message || 'Gagal mengirim ulang email.';
       toast.error(message);
@@ -145,6 +152,16 @@ export default function LoginForm() {
           Register
         </Link>
       </div>
+
+      <BackupVerificationModal
+        isOpen={!!backupVerification}
+        onClose={() => setBackupVerification(null)}
+        backupVerification={backupVerification}
+        onVerified={() => {
+          setShowResend(false);
+          setErrorMessage('');
+        }}
+      />
     </form>
   );
 }

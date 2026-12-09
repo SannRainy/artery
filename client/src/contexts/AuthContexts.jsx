@@ -13,13 +13,18 @@ export const AuthProvider = ({ children }) => {
   const loadUser = useCallback(async () => {
     const token = localStorage.getItem('token')
     
-    if (!token) {
+    if (!token || token === 'undefined' || token === 'null') {
+      localStorage.removeItem('token')
+      setUser(null)
       setLoading(false)
       return
     }
 
     try {
       const userData = await getCurrentUser()
+      if (!userData) {
+        localStorage.removeItem('token')
+      }
       setUser(userData)
     } catch (err) {
       localStorage.removeItem('token')
@@ -56,7 +61,11 @@ export const AuthProvider = ({ children }) => {
   const register = async (username, email, password) => {
     try {
       const response = await authRegister(username, email, password)
-      return { success: true, message: response?.message }
+      return {
+        ...response,
+        success: true,
+        message: response?.message,
+      }
     } catch (err) {
       const message =
         err?.response?.data?.error?.message ||

@@ -95,7 +95,22 @@ export default async function handler(req, res) {
         is_liked: likedPinIds.has(pin.id),
       }));
 
-      return res.status(200).json({ data: processedPins, pagination: { page, limit } });
+      const countQuery = db('pins as p');
+      if (filterUserId) {
+        countQuery.where('p.user_id', filterUserId);
+      }
+      if (category && category.trim() !== '' && category !== 'Semua') {
+        const subquery = db('pin_tags')
+          .join('tags', 'pin_tags.tag_id', 'tags.id')
+          .where('tags.name', category.trim().toLowerCase())
+          .select('pin_tags.pin_id');
+        countQuery.whereIn('p.id', subquery);
+      }
+      const totalResult = await countQuery.count('p.id as total').first();
+      const total = totalResult ? parseInt(totalResult.total, 10) : processedPins.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+
+      return res.status(200).json({ data: processedPins, pagination: { page, limit, total, totalPages } });
     } catch (err) {
       console.error('Failed to fetch pins:', err);
       return res.status(500).json({ error: { message: 'Failed to fetch pins.' } });

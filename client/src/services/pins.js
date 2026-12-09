@@ -6,8 +6,9 @@ import { handleApiError } from '../lib/errorHandler';
 const getAuthHeaders = () => {
   if (typeof window === 'undefined') return {};
   const token = Cookies.get('token') || localStorage.getItem('token');
+  const isValidToken = token && token !== 'undefined' && token !== 'null';
 
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return isValidToken ? { Authorization: `Bearer ${token}` } : {};
 };
 
 export const toggleFollowUser = async (userId) => {

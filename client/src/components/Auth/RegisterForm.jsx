@@ -10,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContexts';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import BackupVerificationModal from './BackupVerificationModal';
 
 const schema = yup.object().shape({
   username: yup.string().required('Username wajib diisi').min(3, 'Username minimal 3 karakter'),
@@ -23,6 +24,7 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [backupVerification, setBackupVerification] = useState(null);
   
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: yupResolver(schema),
@@ -41,7 +43,12 @@ export default function RegisterForm() {
 
       const message = response?.message || 'Registrasi berhasil! Silakan periksa email Anda untuk verifikasi.';
       setSuccessMessage(message);
-      toast.success(message);
+      if (response?.emailSent === false && response?.backupVerification?.code) {
+        setBackupVerification(response.backupVerification);
+        toast.info('Email API tidak tersedia. Gunakan kode verifikasi backup di pop up.');
+      } else {
+        toast.success(message);
+      }
     } catch (err) {
       const message =
         err?.response?.data?.error?.message ||
@@ -93,6 +100,12 @@ export default function RegisterForm() {
           Login
         </Link>
       </div>
+
+      <BackupVerificationModal
+        isOpen={!!backupVerification}
+        onClose={() => setBackupVerification(null)}
+        backupVerification={backupVerification}
+      />
     </form>
   );
 }
