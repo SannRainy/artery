@@ -2,10 +2,15 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { getDb } from '../../../../lib/server/db';
 import { getJwtSecret, methodNotAllowed } from '../../../../lib/server/auth';
+import { applyRateLimit } from '../../../../lib/server/rateLimit';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return methodNotAllowed(res, ['POST']);
+  }
+
+  if (!applyRateLimit(req, res, { keyPrefix: 'auth:reset', windowMs: 15 * 60 * 1000, max: 10 })) {
+    return;
   }
 
   const { token, newPassword } = req.body || {};

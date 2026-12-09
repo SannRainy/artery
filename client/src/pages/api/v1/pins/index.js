@@ -22,9 +22,9 @@ const pinBasicColumns = [
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    let { page = 1, limit = 30, category = '', user_id: filterUserId, mode } = req.query;
+    let { page = 1, limit = 30, category = '', user_id: filterUserId, mode, cursor } = req.query;
     page = parseInt(page, 10) || 1;
-    limit = parseInt(limit, 10) || 30;
+    limit = Math.min(100, Math.max(1, parseInt(limit, 10) || 30));
     const offset = (page - 1) * limit;
 
     try {
@@ -56,6 +56,12 @@ export default async function handler(req, res) {
 
       if (mode === 'random') {
         pinsQuery.orderByRaw('RANDOM()').limit(limit);
+      } else if (cursor) {
+        const parsedCursor = new Date(cursor);
+        if (!Number.isNaN(parsedCursor.getTime())) {
+          pinsQuery.where('p.created_at', '<', parsedCursor);
+        }
+        pinsQuery.orderBy('p.created_at', 'desc').limit(limit);
       } else {
         pinsQuery.orderBy('p.created_at', 'desc').limit(limit).offset(offset);
       }
@@ -95,12 +101,19 @@ export default async function handler(req, res) {
         is_liked: likedPinIds.has(pin.id),
       }));
 
+      const lastPin = processedPins[processedPins.length - 1];
+      const nextCursor =
+        processedPins.length === limit && lastPin?.created_at
+          ? new Date(lastPin.created_at).toISOString()
+          : null;
+
       return res.status(200).json({
         data: processedPins,
         pagination: {
           page,
           limit,
           hasMore: processedPins.length === limit,
+          nextCursor,
         },
       });
     } catch (err) {

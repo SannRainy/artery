@@ -48,9 +48,12 @@ function createDb() {
   const instance = knex({
     client: 'pg',
     connection,
+    acquireConnectionTimeout: 10000,
     pool: {
       min: 0,
       max: 2,
+      idleTimeoutMillis: 10000,
+      reapIntervalMillis: 1000,
     },
   });
 
