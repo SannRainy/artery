@@ -21,18 +21,16 @@ const pinBasicColumns = [
 ];
 
 export default async function handler(req, res) {
-  const db = getDb();
-
   if (req.method === 'GET') {
-    const currentUser = getOptionalUser(req);
-    const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
-
     let { page = 1, limit = 30, category = '', user_id: filterUserId, mode } = req.query;
     page = parseInt(page, 10) || 1;
     limit = parseInt(limit, 10) || 30;
     const offset = (page - 1) * limit;
 
     try {
+      const db = getDb();
+      const currentUser = getOptionalUser(req);
+      const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
       const pinsQuery = db
         .select(
           ...pinBasicColumns,
@@ -124,6 +122,7 @@ export default async function handler(req, res) {
       }
 
       const supabase = getSupabaseAdmin();
+      const db = getDb();
       const fileName = `pin-${authUser.id}-${Date.now()}${path.extname(file.originalname)}`;
 
       const { error: uploadError } = await supabase.storage

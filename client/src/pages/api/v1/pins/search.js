@@ -16,9 +16,6 @@ export default async function handler(req, res) {
     return methodNotAllowed(res, ['GET']);
   }
 
-  const db = getDb();
-  const currentUser = getOptionalUser(req);
-  const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
   const timestamp = new Date().toISOString();
 
   let { query, page = 1, limit = 30 } = req.query;
@@ -33,6 +30,9 @@ export default async function handler(req, res) {
   }
 
   try {
+    const db = getDb();
+    const currentUser = getOptionalUser(req);
+    const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
     const searchTerm = `%${query.trim()}%`;
 
     const searchResultsData = await db('pins as p')

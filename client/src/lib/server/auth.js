@@ -19,7 +19,8 @@ export function getOptionalUser(req) {
 
   const secretKey = process.env.JWT_SECRET;
   if (!secretKey) {
-    throw new Error('Missing JWT_SECRET in environment');
+    console.warn('Missing JWT_SECRET in environment; treating request as guest.');
+    return null;
   }
 
   try {

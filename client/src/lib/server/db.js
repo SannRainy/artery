@@ -9,9 +9,17 @@ function createDb() {
     throw new Error('DATABASE_URL environment variable is not set.');
   }
 
+  const isLocal =
+    connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+
   const instance = knex({
     client: 'pg',
-    connection: connectionString,
+    connection: isLocal
+      ? connectionString
+      : {
+          connectionString,
+          ssl: { rejectUnauthorized: false },
+        },
     pool: {
       min: 0,
       max: 2,

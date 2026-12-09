@@ -20,15 +20,14 @@ async function readJsonBody(req) {
 }
 
 export default async function handler(req, res) {
-  const db = getDb();
   const { id } = req.query;
   const timestamp = new Date().toISOString();
 
   if (req.method === 'GET') {
-    const currentUser = getOptionalUser(req);
-    const currentUserId = currentUser ? currentUser.id : null;
-
     try {
+      const db = getDb();
+      const currentUser = getOptionalUser(req);
+      const currentUserId = currentUser ? currentUser.id : null;
       const user = await db('users').where({ id }).first();
       if (!user) {
         return res.status(404).json({ error: { message: 'User not found' } });
@@ -75,6 +74,7 @@ export default async function handler(req, res) {
     if (!authUser) return;
 
     try {
+      const db = getDb();
       if (parseInt(id, 10) !== authUser.id) {
         return res.status(403).json({ error: { message: 'Unauthorized' } });
       }

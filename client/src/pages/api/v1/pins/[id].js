@@ -18,11 +18,11 @@ export default async function handler(req, res) {
 
   const { id } = req.query;
   const timestamp = new Date().toISOString();
-  const currentUser = getOptionalUser(req);
-  const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
 
   try {
     const db = getDb();
+    const currentUser = getOptionalUser(req);
+    const currentAuthenticatedUserId = currentUser ? currentUser.id : null;
     const pinData = await db('pins as p')
       .where('p.id', id)
       .join('users as u', 'p.user_id', 'u.id')

@@ -5,11 +5,11 @@ export default async function handler(req, res) {
   const authUser = requireAuth(req, res);
   if (!authUser) return;
 
-  const db = getDb();
   const { conversationId } = req.query;
 
   if (req.method === 'GET') {
     try {
+      const db = getDb();
       const messages = await db('messages')
         .where({ conversation_id: conversationId })
         .join('users', 'messages.sender_id', 'users.id')
@@ -42,6 +42,7 @@ export default async function handler(req, res) {
     }
 
     try {
+      const db = getDb();
       const [newMessageId] = await db('messages')
         .insert({
           conversation_id: conversationId,

@@ -5,10 +5,9 @@ export default async function handler(req, res) {
   const authUser = requireAuth(req, res);
   if (!authUser) return;
 
-  const db = getDb();
-
   if (req.method === 'GET') {
     try {
+      const db = getDb();
       const linkedUsers = await db('linked_accounts')
         .where('managing_user_id', authUser.id)
         .join('users', 'linked_accounts.linked_user_id', 'users.id')
@@ -33,6 +32,7 @@ export default async function handler(req, res) {
     }
 
     try {
+      const db = getDb();
       const newLink = {
         managing_user_id: managingUserId,
         linked_user_id: linkedUserId,

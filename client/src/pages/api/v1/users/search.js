@@ -7,11 +7,11 @@ export default async function handler(req, res) {
   }
 
   const { q = '' } = req.query;
-  const currentUser = getOptionalUser(req);
-  const currentUserId = currentUser ? currentUser.id : null;
 
   try {
     const db = getDb();
+    const currentUser = getOptionalUser(req);
+    const currentUserId = currentUser ? currentUser.id : null;
     let query = db('users')
       .where('username', 'ilike', `%${q}%`)
       .select(
