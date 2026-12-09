@@ -48,8 +48,12 @@ export const resendVerificationEmail = async (email) => {
 
 const handleError = (error, defaultMessage) => {
   if (error.response) {
-    const message = error.response.data?.message || error.response.statusText || defaultMessage;
-    throw new Error(`${defaultMessage}: ${message}`);
+    const message =
+      error.response.data?.error?.message ||
+      error.response.data?.message ||
+      error.response.statusText ||
+      defaultMessage;
+    throw new Error(message);
   } else if (error.request) {
     throw new Error('No response from server. Please try again later.');
   } else {

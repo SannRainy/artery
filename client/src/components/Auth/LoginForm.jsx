@@ -37,11 +37,18 @@ export default function LoginForm() {
     setShowResend(false);
 
     try {
-      await login(email, password);
+      const result = await login(email, password);
+      if (result?.success === false) {
+        throw new Error(result.message || 'Login gagal, silakan coba lagi.');
+      }
       toast.success('Login berhasil!');
       router.push('/');
     } catch (err) {
-      const message = err.response?.data?.error?.message || 'Login gagal, silakan coba lagi.';
+      const message =
+        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Login gagal, silakan coba lagi.';
       setErrorMessage(message);
       
       if (message.toLowerCase().includes('belum diverifikasi') || message.toLowerCase().includes('not verified')) {

@@ -34,33 +34,39 @@ export const AuthProvider = ({ children }) => {
   }, [loadUser])
 
   const login = async (email, password) => {
-  try {
-    const { user, token } = await authLogin(email, password)
-    localStorage.setItem('token', token)
-    setUser(user)
-    router.push('/')
-    return { success: true }
-  } catch (err) {
-    console.warn('Login gagal:', err?.response?.data?.message || err.message)
-    return {
-      success: false,
-      message: err?.response?.data?.message || 'Login gagal. Coba lagi.',
+    try {
+      const data = await authLogin(email, password)
+      if (!data?.token || !data?.user) {
+        throw new Error('Login gagal. Coba lagi.')
+      }
+      localStorage.setItem('token', data.token)
+      setUser(data.user)
+      return { success: true }
+    } catch (err) {
+      const message =
+        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Login gagal. Coba lagi.'
+      console.warn('Login gagal:', message)
+      throw err
     }
   }
-}
 
   const register = async (username, email, password) => {
-  try {
-    const response = await authRegister(username, email, password);
-    return { success: true, message: response.message };
-  } catch (err) {
-    console.warn('Registration error:', err?.response?.data?.message || err.message)
-    return {
-      success: false,
-      message: err?.response?.data?.message || 'Email mungkin sudah terpakai. Silakan coba lagi.',
+    try {
+      const response = await authRegister(username, email, password)
+      return { success: true, message: response?.message }
+    } catch (err) {
+      const message =
+        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Email mungkin sudah terpakai. Silakan coba lagi.'
+      console.warn('Registration error:', message)
+      throw err
     }
   }
-}
 
   const logout = useCallback(() => {
   // Hapus token dari localStorage

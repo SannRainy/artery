@@ -34,14 +34,20 @@ export default function RegisterForm() {
     setSuccessMessage('');
 
     try {
-
       const response = await authRegister(username, email, password);
+      if (response?.success === false) {
+        throw new Error(response.message || 'Registrasi gagal, silakan coba lagi.');
+      }
 
-      const message = response.message || 'Registrasi berhasil! Silakan periksa email Anda untuk verifikasi.';
+      const message = response?.message || 'Registrasi berhasil! Silakan periksa email Anda untuk verifikasi.';
       setSuccessMessage(message);
       toast.success(message);
     } catch (err) {
-      const message = err.response?.data?.error?.message || 'Registrasi gagal, silakan coba lagi.';
+      const message =
+        err?.response?.data?.error?.message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Registrasi gagal, silakan coba lagi.';
       setErrorMessage(message);
       toast.error(`Registrasi Gagal: ${message}`);
     } finally {
