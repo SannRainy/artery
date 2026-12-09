@@ -100,9 +100,10 @@ npm run dev
 ```
 Aplikasi berjalan di `http://localhost:3001`.
 
-### 4. Jalankan Automated Tests & Build
+### 4. Jalankan Automated Tests, Seed Data & Build
 ```bash
 npm test
+npm run seed   # Opsional: isi data dummy (membutuhkan DATABASE_URL)
 npm run build
 ```
 

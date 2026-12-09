@@ -5,7 +5,8 @@
     "start": "npm run start --workspace server",
     "dev": "npm run dev --workspace client",
     "build": "npm run build --workspace client",
-    "test": "npm test --workspace client"
+    "test": "npm test --workspace client",
+    "seed": "npm run seed --workspace client"
   },
   "workspaces": [
     "client",
