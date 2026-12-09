@@ -1,14 +1,42 @@
 // client/src/components/layout/Header.jsx
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '../../contexts/AuthContexts';
+import api from '../../services/api';
 import { FiPlus, FiBell, FiMessageSquare, FiChevronDown, FiLogOut, FiUser } from 'react-icons/fi';
-import { getImageUrl, getDefaultAvatarUrl} from '../../utils/helpers';
+import { getImageUrl, getDefaultAvatarUrl } from '../../utils/helpers';
 
 export default function Header({ onCreateClick }) {
   const { user, logout } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadCount(0);
+      return;
+    }
+
+    let cancelled = false;
+    const fetchUnread = async () => {
+      try {
+        const { data } = await api.get('/notifications/unread-count');
+        if (!cancelled) {
+          setUnreadCount(data?.unreadCount || 0);
+        }
+      } catch {
+        // ignore polling error
+      }
+    };
+
+    fetchUnread();
+    const interval = setInterval(fetchUnread, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [user]);
 
   const avatarSrc = getImageUrl(user?.avatar_url || getDefaultAvatarUrl());
 
@@ -30,8 +58,13 @@ export default function Header({ onCreateClick }) {
           <div className="flex items-center space-x-2 sm:space-x-4">
             {user && (
               <>
-                <Link href="/notifications" className="p-2 rounded-full hover:bg-gray-100 hidden sm:block" title="Notifikasi">
+                <Link href="/notifications" className="relative p-2 rounded-full hover:bg-gray-100 hidden sm:block" title="Notifikasi">
                   <FiBell className="text-gray-700 text-xl" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
                 </Link>
                 <Link href="/messages" className="p-2 rounded-full hover:bg-gray-100 hidden sm:block" title="Pesan">
                   <FiMessageSquare className="text-gray-700 text-xl" />

@@ -102,10 +102,11 @@ export const toggleLikePin = async (pinId) => {
   }
 };
 
-export const addComment = async (pinId, text) => {
+export const addComment = async (pinId, text, parentId = null) => {
   try {
-    const response = await api.post(`/pins/${pinId}/comments`,
-      { text },
+    const response = await api.post(
+      `/pins/${pinId}/comments`,
+      { text, parentId },
       { headers: getAuthHeaders() }
     );
     return response.data;
@@ -117,6 +118,31 @@ export const addComment = async (pinId, text) => {
       'Failed to add comment, please try again later.'
     );
   }
+};
+
+export const toggleCommentLike = async (commentId) => {
+  const response = await api.post(`/comments/${commentId}/like`, null, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
+export const repostPin = async (pinId, quoteText = '', remove = false) => {
+  const response = await api.post(
+    `/pins/${pinId}/repost`,
+    { quoteText, remove },
+    { headers: getAuthHeaders() }
+  );
+  return response.data;
+};
+
+export const submitReport = async ({ targetType, targetId, reason, details = '' }) => {
+  const response = await api.post(
+    '/reports',
+    { targetType, targetId, reason, details },
+    { headers: getAuthHeaders() }
+  );
+  return response.data;
 };
 
 

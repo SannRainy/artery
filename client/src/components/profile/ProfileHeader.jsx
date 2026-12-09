@@ -1,15 +1,17 @@
 // client/src/components/profile/ProfileHeader.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '../../contexts/AuthContexts';
 import Button from '../ui/Button';
 import { getImageUrl } from '../../utils/helpers';
 import { toggleFollowUser } from '../../lib/api/profile';
-import { FiHome, FiEdit2, FiUserPlus, FiUserCheck } from 'react-icons/fi';
+import { FiHome, FiEdit2, FiUserPlus, FiUserCheck, FiFlag } from 'react-icons/fi';
+import ReportModal from '../moderation/ReportModal';
 
 const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
   const { user: currentUser } = useAuth();
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   if (!userProfile) return null;
 
@@ -106,10 +108,28 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
             )}
             {isFollowing ? 'Following' : 'Follow'}
           </Button>
+          {currentUser && (
+            <button
+              type="button"
+              onClick={() => setIsReportOpen(true)}
+              className="p-2 rounded-full border border-gray-200 text-gray-500 hover:text-red-600 hover:border-red-200 transition"
+              title="Laporkan Pengguna"
+            >
+              <FiFlag className="w-4 h-4" />
+            </button>
+          )}
             </div>
           )}
         </div>
       </div>
+
+      <ReportModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        targetType="user"
+        targetId={userProfile.id}
+        targetLabel={`@${userProfile.username}`}
+      />
     </div>
   );
 };

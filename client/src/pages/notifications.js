@@ -22,6 +22,10 @@ const IkonNotifikasi = ({ tipe }) => {
       return <div className="p-2 bg-red-500 rounded-full"><HeartIcon className={baseClass} /></div>;
     case 'comment':
       return <div className="p-2 bg-green-500 rounded-full"><ChatBubbleBottomCenterTextIcon className={baseClass} /></div>;
+    case 'reply':
+      return <div className="p-2 bg-indigo-500 rounded-full"><ChatBubbleBottomCenterTextIcon className={baseClass} /></div>;
+    case 'repost':
+      return <div className="p-2 bg-emerald-500 rounded-full"><MegaphoneIcon className={baseClass} /></div>;
     default:
       return <div className="p-2 bg-gray-500 rounded-full"><BellOutlineIcon className={baseClass} /></div>;
   }
@@ -42,6 +46,14 @@ const NotificationItem = ({ notif }) => {
       break;
     case 'comment':
       message = 'mengomentari pin Anda.';
+      link = `/pins/${notif.entity_id}`;
+      break;
+    case 'reply':
+      message = 'membalas komentar Anda.';
+      link = `/pins/${notif.entity_id}`;
+      break;
+    case 'repost':
+      message = 'me-repost pin Anda.';
       link = `/pins/${notif.entity_id}`;
       break;
     default:
