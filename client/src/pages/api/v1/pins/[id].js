@@ -1,5 +1,6 @@
 import { getDb } from '../../../../lib/server/db';
-import { getOptionalUser, methodNotAllowed } from '../../../../lib/server/auth';
+import { getOptionalUser, requireAuth, methodNotAllowed } from '../../../../lib/server/auth';
+import { getSupabaseAdmin } from '../../../../lib/server/supabase';
 import { ensureSocialTables } from '../../../../lib/server/social';
 
 const pinBasicColumns = [
@@ -13,8 +14,47 @@ const pinBasicColumns = [
 ];
 
 export default async function handler(req, res) {
+  if (req.method === 'DELETE') {
+    const authUser = requireAuth(req, res);
+    if (!authUser) return;
+
+    const pinId = parseInt(req.query.id, 10);
+    if (Number.isNaN(pinId)) {
+      return res.status(400).json({ error: { message: 'Pin ID tidak valid.' } });
+    }
+
+    try {
+      const db = getDb();
+      const pin = await db('pins').where({ id: pinId }).first();
+      if (!pin) {
+        return res.status(404).json({ error: { message: 'Pin tidak ditemukan.' } });
+      }
+      if (pin.user_id !== authUser.id) {
+        return res.status(403).json({ error: { message: 'Anda tidak memiliki izin menghapus pin ini.' } });
+      }
+
+      if (pin.image_url && pin.image_url.includes('supabase')) {
+        try {
+          const supabase = getSupabaseAdmin();
+          const fileName = pin.image_url.split('/').pop();
+          if (fileName) {
+            await supabase.storage.from('pins').remove([fileName]);
+          }
+        } catch (storageErr) {
+          console.warn('Gagal menghapus file dari Supabase Storage:', storageErr.message);
+        }
+      }
+
+      await db('pins').where({ id: pinId }).del();
+      return res.status(200).json({ message: 'Pin berhasil dihapus.' });
+    } catch (err) {
+      console.error('Delete pin error:', err);
+      return res.status(500).json({ error: { message: 'Gagal menghapus pin.' } });
+    }
+  }
+
   if (req.method !== 'GET') {
-    return methodNotAllowed(res, ['GET']);
+    return methodNotAllowed(res, ['GET', 'DELETE']);
   }
 
   const { id } = req.query;

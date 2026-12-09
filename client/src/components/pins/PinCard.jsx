@@ -100,15 +100,15 @@ const PinCard = forwardRef(({ pin, index }, ref) => {
                     objectFit="cover"
                   />
               </div>
-              <span className="text-xs font-medium text-gray-700">{pinUser.username || 'Anonymous'}</span>
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-200">{pinUser.username || 'Anonymous'}</span>
             </div>
             
             <div className="flex items-center space-x-3">
-              <button onClick={handleLike} disabled={!user} className={`flex items-center space-x-1 ${!user ? 'opacity-50' : 'text-gray-500 hover:text-red-500'}`}>
+              <button onClick={handleLike} disabled={!user} className={`flex items-center space-x-1 ${!user ? 'opacity-50' : 'text-gray-500 dark:text-gray-400 hover:text-red-500'}`}>
                 {isLiked ? <FaHeart className="text-red-500" /> : <FaRegHeart />}
                 <span className="text-xs">{likeCount}</span>
               </button>
-              <div className="flex items-center space-x-1 text-gray-500">
+              <div className="flex items-center space-x-1 text-gray-500 dark:text-gray-400">
                 <FaComment />
                 <span className="text-xs">{pin.comment_count || 0}</span>
               </div>

@@ -9,16 +9,17 @@ import {
   toggleFollowUser,
   toggleCommentLike,
   repostPin,
+  deletePin,
 } from '../../services/pins';
 import { formatDate, getImageUrl } from '../../utils/helpers';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { FaHeart, FaRegHeart, FaRetweet } from 'react-icons/fa';
-import { PaperAirplaneIcon, XMarkIcon, BookmarkIcon, FlagIcon } from '@heroicons/react/24/solid';
+import { PaperAirplaneIcon, XMarkIcon, BookmarkIcon, FlagIcon, ShareIcon, TrashIcon } from '@heroicons/react/24/solid';
 import { toast } from 'react-toastify';
 import SaveToBoardModal from './SaveToBoardModal';
 import ReportModal from '../moderation/ReportModal';
 
-export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
+export default function PinDetailModal({ pin: initialPin, isOpen, onClose, onPinDeleted }) {
   const { user } = useAuth();
   const [pin, setPin] = useState(initialPin);
   const [loading, setLoading] = useState(true);
@@ -177,6 +178,31 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
     }
   };
 
+  const handleShare = async () => {
+    const url = `${window.location.origin}/pins/${pin.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link pin disalin!');
+    } catch {
+      toast.info('Salin link dari address bar browser.');
+    }
+  };
+
+  const handleDeletePin = async () => {
+    if (!window.confirm('Yakin ingin menghapus pin ini secara permanen?')) return;
+    try {
+      await deletePin(pin.id);
+      toast.success('Pin berhasil dihapus.');
+      if (onPinDeleted) {
+        onPinDeleted(pin.id);
+      } else {
+        onClose();
+      }
+    } catch {
+      toast.error('Gagal menghapus pin.');
+    }
+  };
+
   if (!isOpen) return null;
 
   const currentUserAvatar = getImageUrl(user?.avatar_url || '/img/default-avatar.png');
@@ -282,6 +308,24 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose }) {
                       <p className="font-semibold text-sm text-gray-800 group-hover:underline truncate">{pin.user.username}</p>
                     </Link>
                     <div className="flex items-center gap-2 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        className="p-2 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition"
+                        title="Bagikan Link Pin"
+                      >
+                        <ShareIcon className="h-4 w-4" />
+                      </button>
+                      {user && user.id === pin.user?.id && (
+                        <button
+                          type="button"
+                          onClick={handleDeletePin}
+                          className="p-2 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition"
+                          title="Hapus Pin"
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </button>
+                      )}
                       {user && (
                         <>
                           <button

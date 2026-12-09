@@ -17,19 +17,11 @@ import { FiLogOut, FiUser } from 'react-icons/fi';
 import EditProfileForm from '../../components/profile/EditProfileForm';
 import LinkedAccounts from '../../components/settings/LinkedAccounts'; 
 import Preferences from '../../components/settings/Preferences';    
-import PaymentInformation from '../../components/settings/PaymentInformation';
 import SafetySettings from '../../components/settings/SafetySettings';
 import NotificationSettings from '../../components/settings/NotificationSettings';
 
 // Komponen Layout untuk Halaman Pengaturan
 function SettingsPageLayout({ user, activeTab, onLogout, children }) {
-  const sidebarItems = [
-    { id: 'profile', label: 'Personal details' },
-    { id: 'payment', label: 'Payment Information' }, 
-    { id: 'safety', label: 'Safety' },
-    { id: 'preferences', label: 'Preferences' },
-    { id: 'notifications', label: 'Notifications' }
-  ];
 
   return (
     <>
@@ -106,7 +98,7 @@ export default function DynamicSettingsPage() {
   }
 
   const renderContent = () => {
-    const validTabs = ['profile','payment', 'safety', 'preferences', 'notifications', 'passengers', 'account'];
+    const validTabs = ['profile', 'safety', 'preferences', 'notifications', 'linked-accounts'];
     if (!validTabs.includes(tab)) {
       return <div className="text-center py-10">
         <h3 className="text-xl font-bold">Halaman Pengaturan Tidak Ditemukan</h3>
@@ -116,18 +108,14 @@ export default function DynamicSettingsPage() {
     switch (tab) {
       case 'profile':
         return <EditProfileForm currentUser={user} onProfileUpdated={refreshUser} />;
-      case 'payment':
-        return <PaymentInformation currentUser={user} />;
       case 'safety':
         return <SafetySettings currentUser={user} />;
       case 'preferences':
         return <Preferences currentUser={user} />;
       case 'notifications':
         return <NotificationSettings currentUser={user} />;
-      case 'passengers':
+      case 'linked-accounts':
         return <LinkedAccounts currentUser={user} />;
-      case 'account':
-        return <div>Account Settings Page</div>;
        default:
         return <LoadingSpinner />;
     }

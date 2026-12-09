@@ -57,13 +57,14 @@ export default function Home() {
     setError(null);
 
     const isAppending = pageNum > 1 && !query && category === activeCategory;
+    const shouldLoop = !query && feedMode !== 'following';
     if (!isAppending) {
       apiPageRef.current = 1;
     }
 
     try {
       const categoryToSend = category === 'Semua' ? '' : category;
-      const targetPage = query ? pageNum : apiPageRef.current;
+      const targetPage = shouldLoop ? apiPageRef.current : pageNum;
 
       let response = query
         ? await searchPins(query, targetPage)
@@ -72,8 +73,8 @@ export default function Home() {
       let newPins = response?.data || [];
       let pagination = response?.pagination;
 
-      // Jika di feed normal halaman berikutnya habis, ulang dari halaman 1 agar terus loop
-      if (isAppending && newPins.length === 0) {
+      // Hanya loop ulang pada feed eksplorasi ("Untuk Anda" & "Terbaru")
+      if (shouldLoop && isAppending && newPins.length === 0) {
         apiPageRef.current = 1;
         response = await getPins({ page: 1, category: categoryToSend, feed: feedMode });
         newPins = response?.data || [];
@@ -81,12 +82,20 @@ export default function Home() {
       }
 
       if (isAppending) {
-        setPins(prev => [...prev, ...newPins]);
+        if (shouldLoop) {
+          setPins(prev => [...prev, ...newPins]);
+        } else {
+          setPins(prev => {
+            const existingIds = new Set(prev.map(p => p.id));
+            const uniqueNewPins = newPins.filter(p => !existingIds.has(p.id));
+            return [...prev, ...uniqueNewPins];
+          });
+        }
       } else {
         setPins(newPins);
       }
 
-      if (query) {
+      if (!shouldLoop) {
         setHasMore(
           typeof pagination?.hasMore === 'boolean'
             ? pagination.hasMore
@@ -296,13 +305,23 @@ export default function Home() {
         )}
 
         {loading && pins.length > 0 && <div className="text-center py-8"><LoadingSpinner /></div>}
+
+        {!hasMore && activeFeed === 'following' && pins.length > 0 && (
+          <div className="text-center py-8 text-gray-400 text-xs">
+            <p>Anda sudah melihat semua pin terbaru dari kreator yang Anda ikuti.</p>
+          </div>
+        )}
       </main>
 
       {selectedPin && (
         <PinDetailModal 
           pin={selectedPin}
           isOpen={!!selectedPin} 
-          onClose={handleClosePinDetail} 
+          onClose={handleClosePinDetail}
+          onPinDeleted={(deletedId) => {
+            setPins(prev => prev.filter(p => p.id !== deletedId));
+            handleClosePinDetail();
+          }}
         />
       )}
       <PinCreateModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onPinCreated={handlePinCreated} />

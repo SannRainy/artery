@@ -89,6 +89,13 @@ export const getPinById = async (id) => {
   }
 };
 
+export const deletePin = async (pinId) => {
+  const response = await api.delete(`/pins/${pinId}`, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
 export const toggleLikePin = async (pinId) => {
   try {
 

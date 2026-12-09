@@ -1,64 +1,57 @@
 // client/src/components/settings/SettingsSidebar.jsx
 import Link from 'next/link';
-import { 
-  UserCircleIcon, 
-  CreditCardIcon, // Contoh Ikon untuk Payment
-  ShieldCheckIcon, 
+import {
+  UserCircleIcon,
+  ShieldCheckIcon,
   Cog8ToothIcon,
   BellIcon,
-  UserPlusIcon // Contoh Ikon untuk Add Passengers
+  LinkIcon,
 } from '@heroicons/react/24/outline';
 
 export default function SettingsSidebar({ active = 'profile' }) {
   const navItems = [
-    { 
-      id: 'profile', 
-      label: 'Personal details', 
-      href: '/settings/profile', 
-      icon: UserCircleIcon 
+    {
+      id: 'profile',
+      label: 'Profil Saya',
+      href: '/settings/profile',
+      icon: UserCircleIcon,
     },
-    { 
-      id: 'payment', 
-      label: 'Payment Information', 
-      href: '/settings/payment', // Tautan baru
-      icon: CreditCardIcon
+    {
+      id: 'safety',
+      label: 'Keamanan & Password',
+      href: '/settings/safety',
+      icon: ShieldCheckIcon,
     },
-    { 
-      id: 'safety', 
-      label: 'Safety', 
-      href: '/settings/safety', // Tautan baru
-      icon: ShieldCheckIcon 
-    },
-    { 
-      id: 'preference',
-      label: 'Preferences', 
+    {
+      id: 'preferences',
+      label: 'Preferensi',
       href: '/settings/preferences',
-      icon: Cog8ToothIcon 
+      icon: Cog8ToothIcon,
     },
-    { 
-      id: 'notifications', 
-      label: 'Notifications', 
-      href: '/settings/notifications', // Tautan baru
-      icon: BellIcon 
+    {
+      id: 'notifications',
+      label: 'Notifikasi',
+      href: '/settings/notifications',
+      icon: BellIcon,
     },
-     { 
-      id: 'passengers', 
-      label: 'Add other passengers', 
-      href: '/settings/passengers', // Tautan baru
-      icon: UserPlusIcon 
+    {
+      id: 'linked-accounts',
+      label: 'Akun Terhubung',
+      href: '/settings/linked-accounts',
+      icon: LinkIcon,
     },
   ];
 
   return (
     <nav className="flex flex-col space-y-1">
-      {navItems.map(item => (
-        <Link 
+      {navItems.map((item) => (
+        <Link
           key={item.id}
           href={item.href}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold text-sm transition-colors duration-150 ${
-            active === item.id 
-              ? 'bg-blue-100 text-blue-700' // Gaya aktif yang lebih menonjol
-              : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm transition-colors duration-150 ${
+            active === item.id
+              ? 'bg-primary/10 text-primary dark:bg-primary/20'
+              : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
           }`}
           aria-current={active === item.id ? 'page' : undefined}
         >
