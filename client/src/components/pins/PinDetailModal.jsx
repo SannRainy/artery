@@ -269,49 +269,213 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose, onPin
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center" onClick={onClose}>
-      <div className="relative w-full h-full max-w-6xl max-h-full p-2 sm:p-4 md:p-8 lg:p-12">
-        <div className="relative bg-white dark:bg-gray-900 rounded-2xl md:rounded-3xl shadow-2xl w-full h-full flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" onClick={(e) => e.stopPropagation()}>
-          <button onClick={onClose} className="absolute top-3 right-3 md:top-4 md:right-4 text-gray-600 dark:text-gray-200 z-20 p-2 rounded-full bg-white/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
-            <XMarkIcon className="h-5 w-5 md:h-6 md:w-6" />
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center" onClick={onClose}>
+      <div className="relative w-full h-full max-w-6xl max-h-full p-0 md:p-8 lg:p-12">
+        <div
+          className="relative bg-white dark:bg-gray-900 rounded-none md:rounded-3xl shadow-2xl w-full h-full flex flex-col md:flex-row overflow-y-auto md:overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Desktop Close Button */}
+          <button
+            onClick={onClose}
+            className="hidden md:flex absolute top-4 right-4 text-gray-600 dark:text-gray-200 z-20 p-2 rounded-full bg-white/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+            aria-label="Tutup"
+          >
+            <XMarkIcon className="h-6 w-6" />
           </button>
+
           {loading || !pin ? (
-            <div className="flex w-full h-full justify-center items-center"><LoadingSpinner /></div>
+            <div className="flex w-full h-full justify-center items-center">
+              <LoadingSpinner />
+            </div>
           ) : (
             <>
-              <div className="w-full h-64 sm:h-80 md:h-full md:w-1/2 bg-gray-100 dark:bg-gray-950 flex-shrink-0">
-                <div className="relative w-full h-full">
-                  <Image src={getImageUrl(pin.image_url)} alt={pin.title || 'Pin image'} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: 'contain' }} className="rounded-t-2xl md:rounded-l-3xl md:rounded-tr-none" priority/>
+              {/* Mobile Top Bar ala Instagram */}
+              <div className="md:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+                <Link href={`/users/${pin.user.id}`} className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+                    <Image
+                      src={getImageUrl(pin.user.avatar_url)}
+                      alt={pin.user.username}
+                      fill
+                      sizes="32px"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
+                  <span className="font-semibold text-sm text-gray-900 dark:text-white truncate">
+                    {pin.user.username}
+                  </span>
+                </Link>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {user && user.id !== pin.user.id && (
+                    <button
+                      onClick={handleToggleFollow}
+                      className={`font-semibold py-1.5 px-3 rounded-full text-xs transition-colors ${
+                        isFollowing
+                          ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white'
+                          : 'bg-primary text-white'
+                      }`}
+                    >
+                      {isFollowing ? 'Diikuti' : 'Ikuti'}
+                    </button>
+                  )}
+                  <button
+                    onClick={onClose}
+                    className="p-1.5 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    aria-label="Tutup"
+                  >
+                    <XMarkIcon className="h-6 w-6" />
+                  </button>
                 </div>
               </div>
+
+              {/* Gambar Pin: natural full-width di mobile, split 50% di desktop */}
+              <div className="w-full md:w-1/2 bg-black/5 dark:bg-gray-950 flex-shrink-0 md:h-full">
+                {/* Mobile natural-aspect image (no zoom-out gray bars) */}
+                <div className="md:hidden w-full">
+                  <Image
+                    src={getImageUrl(pin.image_url)}
+                    alt={pin.title || 'Pin image'}
+                    width={900}
+                    height={1100}
+                    sizes="100vw"
+                    className="w-full h-auto max-h-[75vh] object-cover"
+                    priority
+                  />
+                </div>
+                {/* Desktop split-view image */}
+                <div className="hidden md:block relative w-full h-full">
+                  <Image
+                    src={getImageUrl(pin.image_url)}
+                    alt={pin.title || 'Pin image'}
+                    fill
+                    sizes="50vw"
+                    style={{ objectFit: 'contain' }}
+                    className="rounded-l-3xl"
+                    priority
+                  />
+                </div>
+              </div>
+
               <div className="w-full md:w-1/2 p-4 sm:p-6 flex flex-col md:min-h-0">
-                <div className="flex-shrink-0 pb-4 border-b border-gray-200">
-                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900 break-words pr-8">{pin.title}</h1>
-                  {pin.description && <p className="text-gray-600 mt-2 text-sm break-words">{pin.description}</p>}
+                <div className="flex-shrink-0 pb-4 border-b border-gray-200 dark:border-gray-800">
+                  {/* Mobile Action Bar ala Instagram tepat di bawah foto */}
+                  <div className="flex md:hidden items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleLike}
+                        className="p-1.5 -ml-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                        aria-label="Sukai pin"
+                      >
+                        {pin.is_liked ? (
+                          <FaHeart className="text-red-500 h-6 w-6" />
+                        ) : (
+                          <FaRegHeart className="h-6 w-6 text-gray-700 dark:text-gray-200" />
+                        )}
+                      </button>
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={() => setIsRepostOpen((v) => !v)}
+                          className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full ${
+                            pin.is_reposted
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200'
+                          }`}
+                        >
+                          <FaRetweet className="h-4 w-4" />
+                          {pin.repost_count || 0}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        className="p-1.5 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                        aria-label="Bagikan"
+                      >
+                        <ShareIcon className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {user && user.id === pin.user?.id && (
+                        <button
+                          type="button"
+                          onClick={handleDeletePin}
+                          className="p-1.5 rounded-full text-gray-400 hover:text-red-600"
+                          aria-label="Hapus Pin"
+                        >
+                          <TrashIcon className="h-5 w-5" />
+                        </button>
+                      )}
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReportTarget({
+                              targetType: 'pin',
+                              targetId: pin.id,
+                              targetLabel: `Pin "${pin.title}"`,
+                            })
+                          }
+                          className="p-1.5 rounded-full text-gray-400 hover:text-red-500"
+                          aria-label="Laporkan Pin"
+                        >
+                          <FlagIcon className="h-5 w-5" />
+                        </button>
+                      )}
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={() => setIsSaveModalOpen(true)}
+                          className="font-semibold py-1.5 px-3 rounded-full text-xs bg-black text-white dark:bg-white dark:text-gray-900 flex items-center gap-1"
+                        >
+                          <BookmarkIcon className="h-3.5 w-3.5" />
+                          Simpan
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <p className="md:hidden text-sm font-bold text-gray-900 dark:text-white mb-1.5">
+                    {pin.like_count || 0} Suka
+                  </p>
+
+                  <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-white break-words md:pr-8">
+                    {pin.title}
+                  </h1>
+                  {pin.description && (
+                    <p className="text-gray-600 dark:text-gray-300 mt-1.5 text-sm break-words">
+                      {pin.description}
+                    </p>
+                  )}
                   {pin.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-3">
                       {pin.tags.map((tag) => (
                         <span
                           key={tag.id || tag.name}
-                          className="px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded-full"
+                          className="px-2.5 py-0.5 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full"
                         >
                           #{tag.name}
                         </span>
                       ))}
                     </div>
                   )}
-                  <div className="flex justify-between items-center mt-5 gap-2 flex-wrap">
+
+                  {/* Desktop Author & Action Bar */}
+                  <div className="hidden md:flex justify-between items-center mt-5 gap-2 flex-wrap">
                     <Link href={`/users/${pin.user.id}`} className="flex items-center space-x-3 group min-w-0">
                       <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
                         <Image src={getImageUrl(pin.user.avatar_url)} alt={pin.user.username} fill sizes="40px" style={{ objectFit: 'cover' }}/>
                       </div>
-                      <p className="font-semibold text-sm text-gray-800 group-hover:underline truncate">{pin.user.username}</p>
+                      <p className="font-semibold text-sm text-gray-800 dark:text-gray-200 group-hover:underline truncate">{pin.user.username}</p>
                     </Link>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         type="button"
                         onClick={handleShare}
-                        className="p-2 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition"
+                        className="p-2 rounded-full text-gray-500 dark:text-gray-300 hover:text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
                         title="Bagikan Link Pin"
                       >
                         <ShareIcon className="h-4 w-4" />
@@ -342,7 +506,7 @@ export default function PinDetailModal({ pin: initialPin, isOpen, onClose, onPin
                             className={`font-semibold py-2 px-3 rounded-full text-xs md:text-sm transition-colors flex items-center gap-1 ${
                               pin.is_reposted
                                 ? 'bg-green-100 text-green-700'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
                             }`}
                             title="Repost / Quote"
                           >

@@ -89,10 +89,10 @@ const PinCard = forwardRef(({ pin, index }, ref) => {
           </div>
         </div>
 
-        <div className="p-3">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center space-x-2 group">
-              <div className="relative w-6 h-6 rounded-full overflow-hidden">
+        <div className="p-2.5 sm:p-3">
+          <div className="flex justify-between items-center gap-1.5">
+            <div className="flex items-center space-x-1.5 sm:space-x-2 min-w-0 flex-1">
+              <div className="relative w-5 h-5 sm:w-6 sm:h-6 rounded-full overflow-hidden flex-shrink-0">
                   <Image
                     src={getImageUrl(pinUser.avatar_url, '/img/default-avatar.png')}
                     alt={pinUser.username || 'User avatar'}
@@ -100,17 +100,19 @@ const PinCard = forwardRef(({ pin, index }, ref) => {
                     objectFit="cover"
                   />
               </div>
-              <span className="text-xs font-medium text-gray-700 dark:text-gray-200">{pinUser.username || 'Anonymous'}</span>
+              <span className="text-[11px] sm:text-xs font-medium text-gray-700 dark:text-gray-200 truncate">
+                {pinUser.username || 'Anonymous'}
+              </span>
             </div>
             
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
               <button onClick={handleLike} disabled={!user} className={`flex items-center space-x-1 ${!user ? 'opacity-50' : 'text-gray-500 dark:text-gray-400 hover:text-red-500'}`}>
-                {isLiked ? <FaHeart className="text-red-500" /> : <FaRegHeart />}
-                <span className="text-xs">{likeCount}</span>
+                {isLiked ? <FaHeart className="text-red-500 h-3 w-3 sm:h-3.5 sm:w-3.5" /> : <FaRegHeart className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+                <span className="text-[11px] sm:text-xs">{likeCount}</span>
               </button>
               <div className="flex items-center space-x-1 text-gray-500 dark:text-gray-400">
-                <FaComment />
-                <span className="text-xs">{pin.comment_count || 0}</span>
+                <FaComment className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                <span className="text-[11px] sm:text-xs">{pin.comment_count || 0}</span>
               </div>
             </div>
           </div>
