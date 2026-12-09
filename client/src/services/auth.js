@@ -46,6 +46,24 @@ export const resendVerificationEmail = async (email) => {
   return response.data;
 };
 
+export const forgotPassword = async (email) => {
+  try {
+    const response = await api.post('/users/forgot-password', { email });
+    return response.data;
+  } catch (error) {
+    handleError(error, 'Request reset password failed');
+  }
+};
+
+export const resetPassword = async (token, newPassword) => {
+  try {
+    const response = await api.post('/users/reset-password', { token, newPassword });
+    return response.data;
+  } catch (error) {
+    handleError(error, 'Reset password failed');
+  }
+};
+
 const handleError = (error, defaultMessage) => {
   if (error.response) {
     const message =

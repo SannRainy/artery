@@ -24,7 +24,8 @@ export default async function handler(req, res) {
         'created_at',
         'location',
         'nationality',
-        'date_of_birth'
+        'date_of_birth',
+        'profile_default_tab'
       )
       .first();
 

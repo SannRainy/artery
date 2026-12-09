@@ -31,8 +31,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      
       Cookies.remove('token');
+      localStorage.removeItem('token');
     }
     return Promise.reject(error);
   }

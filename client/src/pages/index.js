@@ -80,8 +80,11 @@ export default function Home() {
     fetchAndSetPins(page, searchQuery, activeCategory);
   }, [page, searchQuery, activeCategory, fetchAndSetPins]);
 
+  const [inputSearch, setInputSearch] = useState('');
+
   const handleCategoryClick = (category) => {
     if (activeCategory !== category) {
+      setInputSearch('');
       setSearchQuery('');
       setPins([]);
       setPage(1);
@@ -97,6 +100,19 @@ export default function Home() {
     setHasMore(true);
     setSearchQuery(query);
   }, 500), []);
+
+  const handleSearchChange = (value) => {
+    setInputSearch(value);
+    debouncedSearch(value);
+  };
+
+  const handleResetSearch = () => {
+    setInputSearch('');
+    setSearchQuery('');
+    setPins([]);
+    setPage(1);
+    setHasMore(true);
+  };
 
   const observer = useRef();
   const lastPinRef = useCallback(node => {
@@ -134,7 +150,12 @@ export default function Home() {
     <div className="min-h-screen bg-gray-50">
       <Header onCreateClick={() => user ? setIsCreateModalOpen(true) : router.push('/login')} />
       <main className="container mx-auto px-4 pt-24 pb-8">
-        <SearchHero onSearch={debouncedSearch} onSuggestionClick={handleCategoryClick} />
+        <SearchHero
+          onSearch={handleSearchChange}
+          onSuggestionClick={handleCategoryClick}
+          searchQuery={inputSearch}
+          onResetSearch={handleResetSearch}
+        />
         
         <div className="mb-8">
           <div className="flex overflow-x-auto pb-2 scrollbar-hide space-x-2">

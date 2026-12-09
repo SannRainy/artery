@@ -4,7 +4,7 @@ import { FiSearch } from 'react-icons/fi';
 import { getRandomPinTitles } from '../../services/pins';
 import { toast } from 'react-toastify';
 
-export default function SearchHero({ onSearch, onSuggestionClick, searchQuery, onResetSearch }) {
+export default function SearchHero({ onSearch, onSuggestionClick, searchQuery = '', onResetSearch }) {
   const [randomTitles, setRandomTitles] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -13,9 +13,8 @@ export default function SearchHero({ onSearch, onSuggestionClick, searchQuery, o
       try {
         setLoading(true);
         const titles = await getRandomPinTitles();
-        setRandomTitles(titles); 
+        setRandomTitles(Array.isArray(titles) ? titles : []); 
       } catch (err) {
-        toast.error('Gagal memuat rekomendasi.');
         console.error('Error fetching random titles:', err);
       } finally {
         setLoading(false);

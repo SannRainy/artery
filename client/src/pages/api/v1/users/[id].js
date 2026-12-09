@@ -57,6 +57,7 @@ export default async function handler(req, res) {
         location: user.location,
         nationality: user.nationality,
         date_of_birth: user.date_of_birth,
+        profile_default_tab: user.profile_default_tab || 'pins',
         pinsCount: parseInt(pinsCount.count, 10),
         followingCount: parseInt(followingCount.count, 10),
         followersCount: parseInt(followersCount.count, 10),
@@ -94,7 +95,7 @@ export default async function handler(req, res) {
         fields = await readJsonBody(req);
       }
 
-      const { username, bio, location, nationality, date_of_birth, email } = fields;
+      const { username, bio, location, nationality, date_of_birth, email, profile_default_tab } = fields;
       const updates = { updated_at: new Date() };
 
       if (username !== undefined) updates.username = String(username).trim();
@@ -104,6 +105,9 @@ export default async function handler(req, res) {
       if (nationality !== undefined) updates.nationality = nationality;
       if (date_of_birth !== undefined) {
         updates.date_of_birth = date_of_birth || null;
+      }
+      if (profile_default_tab !== undefined) {
+        updates.profile_default_tab = profile_default_tab;
       }
 
       if (file) {
@@ -156,7 +160,8 @@ export default async function handler(req, res) {
           'created_at',
           'location',
           'nationality',
-          'date_of_birth'
+          'date_of_birth',
+          'profile_default_tab'
         )
         .first();
 

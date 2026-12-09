@@ -51,15 +51,24 @@ export default async function handler(req, res) {
       user: { id: c.uid, username: c.username, avatar_url: c.avatar_url },
     }));
 
-    const [likeCountResult] = await db('pin_likes').where({ pin_id: id }).count('id as count');
+    const [likeCountResult, followerCountResult] = await Promise.all([
+      db('pin_likes').where({ pin_id: id }).count('id as count').first(),
+      db('follows').where({ following_id: pinData.user_id }).count('id as count').first(),
+    ]);
     const like_count = likeCountResult ? parseInt(likeCountResult.count, 10) : 0;
+    const follower_count = followerCountResult ? parseInt(followerCountResult.count, 10) : 0;
 
     let is_liked = false;
+    let is_following = false;
     if (currentAuthenticatedUserId) {
-      const userLike = await db('pin_likes')
-        .where({ pin_id: id, user_id: currentAuthenticatedUserId })
-        .first();
+      const [userLike, userFollow] = await Promise.all([
+        db('pin_likes').where({ pin_id: id, user_id: currentAuthenticatedUserId }).first(),
+        db('follows')
+          .where({ follower_id: currentAuthenticatedUserId, following_id: pinData.user_id })
+          .first(),
+      ]);
       is_liked = !!userLike;
+      is_following = !!userFollow;
     }
 
     return res.status(200).json({
@@ -68,6 +77,8 @@ export default async function handler(req, res) {
         id: pinData.user_id,
         username: pinData.user_username,
         avatar_url: pinData.user_avatar_url,
+        is_following,
+        follower_count,
       },
       tags: tags || [],
       comments: formattedComments || [],
