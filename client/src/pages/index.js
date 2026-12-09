@@ -10,6 +10,7 @@ import { getPins, searchPins } from '../services/pins';
 import Header from '../components/layout/Header';
 import debounce from 'lodash.debounce';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { PinGridSkeleton } from '../components/ui/Skeleton';
 import SearchHero from '../components/layout/SearchHero';
 
 export default function Home() {
@@ -31,6 +32,13 @@ export default function Home() {
 
   const [selectedPin, setSelectedPin] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (router.isReady && router.query.create === '1' && user) {
+      setIsCreateModalOpen(true);
+      router.replace('/', undefined, { shallow: true });
+    }
+  }, [router.isReady, router.query.create, user, router]);
 
   useEffect(() => {
     if (router.isReady && router.query.pinId) {
@@ -165,9 +173,9 @@ export default function Home() {
   }
   
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors">
       <Header onCreateClick={() => user ? setIsCreateModalOpen(true) : router.push('/login')} />
-      <main className="container mx-auto px-4 pt-24 pb-8">
+      <main className="container mx-auto px-4 pt-24 pb-24 md:pb-8">
         <SearchHero
           onSearch={handleSearchChange}
           onSuggestionClick={handleCategoryClick}
@@ -209,9 +217,18 @@ export default function Home() {
         </div>
         
         {(loading && pins.length === 0) ? (
-          <div className="text-center py-10"><LoadingSpinner /></div>
+          <PinGridSkeleton count={12} />
         ) : error ? (
-          <div className="text-center py-10 text-red-500">{error}</div>
+          <div className="text-center py-12 space-y-3">
+            <p className="text-red-500">{error}</p>
+            <button
+              type="button"
+              onClick={() => fetchAndSetPins(1, searchQuery, activeCategory, activeFeed)}
+              className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-full hover:bg-primary-dark transition"
+            >
+              Coba Lagi
+            </button>
+          </div>
         ) : pins.length === 0 ? (
           <div className="text-center py-12 text-gray-500 space-y-3">
             <p>

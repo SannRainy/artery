@@ -3,12 +3,14 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '../../contexts/AuthContexts';
+import { useTheme } from '../../contexts/ThemeContext';
 import api from '../../services/api';
-import { FiPlus, FiBell, FiMessageSquare, FiChevronDown, FiLogOut, FiUser } from 'react-icons/fi';
+import { FiPlus, FiBell, FiMessageSquare, FiChevronDown, FiLogOut, FiUser, FiSun, FiMoon } from 'react-icons/fi';
 import { getImageUrl, getDefaultAvatarUrl } from '../../utils/helpers';
 
 export default function Header({ onCreateClick }) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -41,7 +43,7 @@ export default function Header({ onCreateClick }) {
   const avatarSrc = getImageUrl(user?.avatar_url || getDefaultAvatarUrl());
 
   return (
-    <header className="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+    <header className="fixed top-0 left-0 right-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-sm dark:border-b dark:border-gray-800 z-50 transition-colors">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center">
@@ -51,11 +53,20 @@ export default function Header({ onCreateClick }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <span className="ml-2 font-bold text-xl hidden sm:inline">Artery Project</span>
+              <span className="ml-2 font-bold text-xl hidden sm:inline dark:text-white">Artery Project</span>
             </Link>
           </div>
           
           <div className="flex items-center space-x-2 sm:space-x-4">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 transition"
+              title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+              aria-label="Toggle Dark Mode"
+            >
+              {theme === 'dark' ? <FiSun className="text-xl" /> : <FiMoon className="text-xl" />}
+            </button>
             {user && (
               <>
                 <Link href="/notifications" className="relative p-2 rounded-full hover:bg-gray-100 hidden sm:block" title="Notifikasi">

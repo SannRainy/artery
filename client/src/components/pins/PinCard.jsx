@@ -66,7 +66,7 @@ const PinCard = forwardRef(({ pin, index }, ref) => {
       }`}
       style={{ transitionDelay: `${(index % 20) * 50}ms` }}
     >
-      <div className="group cursor-zoom-in rounded-2xl overflow-hidden bg-white relative shadow-sm hover:shadow-lg transition-shadow">
+      <div className="group cursor-zoom-in rounded-2xl overflow-hidden bg-white dark:bg-gray-900 relative shadow-sm hover:shadow-lg transition-shadow">
         <div className="relative">
 
           <Image

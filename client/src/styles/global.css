@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  @apply bg-gray-50;
+  @apply bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 transition-colors duration-200;
 }
 
 ::-webkit-scrollbar {
@@ -11,7 +11,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100;
+  @apply bg-gray-100 dark:bg-gray-900;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -20,7 +20,7 @@ body {
 
 .masonry-grid {
   display: flex;
-  margin-left: -1rem; 
+  margin-left: -1rem;
   width: auto;
 }
 
@@ -41,17 +41,6 @@ body {
 
 .animate-spin {
   animation: spin 1s linear infinite;
-}
-
-.masonry-grid {
-  display: flex;
-  margin-left: -1rem;
-  width: auto;
-}
-
-.masonry-grid_column {
-  padding-left: 1rem;
-  background-clip: padding-box;
 }
 
 .pin-hover-overlay {
