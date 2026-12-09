@@ -3,77 +3,77 @@
   
     <url>
       <loc>https://arteryproject.me/404</loc>
-      <lastmod>2026-12-09T11:00:43.274Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.987Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/forgot-password</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/login</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/messages</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/notifications</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/register</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
-      <changefreq>monthly</changefreq>
-      <priority>0.7</priority>
-    </url>
-  
-    <url>
-      <loc>https://arteryproject.me/pins/[id]</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/reset-password/[token]</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.7</priority>
+    </url>
+  
+    <url>
+      <loc>https://arteryproject.me/pins/[id]</loc>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/users/[id]</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>
   
     <url>
       <loc>https://arteryproject.me/verify-email/[token]</loc>
-      <lastmod>2026-12-09T11:00:43.275Z</lastmod>
+      <lastmod>2026-12-09T11:06:12.988Z</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.7</priority>
     </url>

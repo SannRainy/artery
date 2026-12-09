@@ -14,6 +14,7 @@ import {
   FiMapPin,
   FiCalendar,
   FiMessageSquare,
+  FiArrowLeft,
 } from 'react-icons/fi';
 import ReportModal from '../moderation/ReportModal';
 
@@ -61,9 +62,28 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
     : null;
 
   return (
-    <section className="max-w-5xl mx-auto px-4 pt-8 pb-4">
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
-        <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-gray-200 dark:ring-gray-800 bg-gray-100 dark:bg-gray-800">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+      <div className="relative w-full h-44 sm:h-60 md:h-64 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800">
+        <Image
+          src="/img/default-bg.jpg"
+          alt="Profile Cover"
+          fill
+          sizes="(max-width: 1280px) 100vw, 1152px"
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-black/25" />
+        <Link
+          href="/"
+          className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/50 hover:bg-black/70 text-white text-xs font-semibold backdrop-blur-sm transition"
+        >
+          <FiArrowLeft className="w-4 h-4" />
+          Kembali ke Beranda
+        </Link>
+      </div>
+
+      <div className="px-2 sm:px-4 -mt-12 sm:-mt-14 relative z-10 flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6">
+        <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden flex-shrink-0 ring-4 ring-gray-50 dark:ring-gray-950 bg-gray-100 dark:bg-gray-800 shadow-md">
           <Image
             src={getImageUrl(userProfile.avatar_url, '/img/default-avatar.png')}
             alt={userProfile.username}
@@ -74,7 +94,7 @@ const ProfileHeader = ({ userProfile, setUserProfile, onEdit }) => {
           />
         </div>
 
-        <div className="flex-1 min-w-0 text-center sm:text-left">
+        <div className="flex-1 min-w-0 w-full text-center sm:text-left sm:pb-1">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">

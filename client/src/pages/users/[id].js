@@ -102,7 +102,7 @@ export default function ProfilePage() {
         onEdit={() => setIsEditModalOpen(true)}
       />
 
-      <div className="max-w-5xl mx-auto px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="border-b border-gray-200 dark:border-gray-800 mb-6 flex items-center gap-6 overflow-x-auto scrollbar-hide">
           {PROFILE_TABS.map((tab) => {
             const active = activeTab === tab.id;

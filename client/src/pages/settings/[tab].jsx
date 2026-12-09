@@ -21,17 +21,18 @@ function SettingsPageLayout({ user, activeTab, onLogout, children }) {
         <title>Pengaturan | Artery Project</title>
       </Head>
 
-      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-24 md:pb-12 transition-colors">
+      <div className="bg-gray-50 dark:bg-gray-950 min-h-screen pt-20 pb-24 md:pb-8 transition-colors">
         <Header />
-        <main className="container mx-auto max-w-6xl px-4 py-6">
+        <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <Link
                 href="/"
-                className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 aria-label="Kembali ke Beranda"
               >
-                <FiArrowLeft className="h-5 w-5 text-gray-800 dark:text-gray-200" />
+                <FiArrowLeft className="h-4 w-4" />
+                <span>Beranda</span>
               </Link>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Pengaturan</h1>
@@ -51,31 +52,31 @@ function SettingsPageLayout({ user, activeTab, onLogout, children }) {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <aside className="lg:col-span-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch lg:min-h-[calc(100vh-11.5rem)]">
+            <aside className="lg:col-span-2">
               <SettingsSidebar active={activeTab} />
             </aside>
 
-            <section className="lg:col-span-5 bg-white dark:bg-gray-900 p-6 md:p-7 rounded-2xl border border-gray-200 dark:border-gray-800 min-h-[460px]">
+            <section className="lg:col-span-5 bg-white dark:bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-200 dark:border-gray-800">
               {children}
             </section>
 
-            <aside className="lg:col-span-4">
-              <div className="relative h-64 lg:h-[460px] rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+            <aside className="lg:col-span-5 flex">
+              <div className="relative w-full min-h-[280px] lg:min-h-full rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
                 <Image
                   src="/img/default-bg.jpg"
                   alt="Artery Visual Showcase"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 33vw"
+                  sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover"
                   priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-white space-y-1.5">
-                  <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase rounded-full bg-white/20 backdrop-blur-sm">
+                <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 text-white space-y-2">
+                  <span className="inline-block px-3 py-1 text-[11px] font-semibold tracking-wide uppercase rounded-full bg-white/20 backdrop-blur-sm">
                     Artery Studio
                   </span>
-                  <h2 className="text-xl font-bold leading-snug">
+                  <h2 className="text-2xl font-bold leading-snug">
                     No Art, No Game, No Life.
                   </h2>
                   <p className="text-xs text-white/80">
